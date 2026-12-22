@@ -1,95 +1,266 @@
 {% extends "base.html" %}
 {% load static format_id %}
 
-{% block title %}Katalog Kamar | Kost Bapak Sugiono{% endblock %}
+{% block title %}{% if request.resolver_match.url_name == 'katalog' and not filter_aktif %}Beranda | Kost Bapak Sugiono{% else %}Katalog Kamar | Kost Bapak Sugiono{% endif %}{% endblock %}
 
 {% block content %}
-<h1 class="font-judul text-2xl sm:text-3xl font-extrabold">Katalog Kamar</h1>
-<p class="text-muted text-sm sm:text-base mt-1">Sepuluh kamar Kost Bapak Sugiono, tarif Rp550.000 per bulan.</p>
+{% with current_url=request.resolver_match.url_name %}
+{% regroup kamar_list|dictsort:"status" by status as status_groups %}
 
-<form method="get" action="{% url 'katalog' %}" class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 mt-6">
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
-    <div>
-      <label for="filter-status" class="block font-ui text-xs font-semibold text-muted mb-1">Status</label>
-      <select id="filter-status" name="status" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white">
+{% if current_url == 'katalog' and not filter_aktif %}
+<section class="hero-mesh rounded-3xl p-6 sm:p-9 lg:p-11 text-white shadow-xl shadow-teal-900/15 relative overflow-hidden">
+  <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+    <div class="lg:col-span-7">
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/25 font-ui text-[11px] font-bold uppercase tracking-wider text-teal-50">
+        <i data-lucide="home" class="w-3.5 h-3.5 text-amber-300"></i> Kota Semarang &middot; Siap Huni
+      </span>
+      <h1 class="font-judul text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mt-3 leading-tight">
+        Kost Bapak Sugiono
+      </h1>
+      <p class="text-teal-50/95 text-sm sm:text-base lg:text-lg mt-3 max-w-2xl leading-relaxed">
+        Hunian kos nyaman, tenang, dan strategis di Kota Semarang dengan fasilitas kamar lengkap, jadwal survei mudah, serta pengelolaan tagihan yang transparan.
+      </p>
+      <div class="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+        <a href="{% url 'katalog_alias' %}" class="inline-flex items-center justify-center gap-2 font-ui text-sm sm:text-base font-bold bg-accent hover:bg-amber-600 text-white px-6 py-3.5 rounded-2xl shadow-lg shadow-amber-900/20 transition-all min-h-[48px]">
+          <i data-lucide="search" class="w-4 h-4"></i> Jelajahi Katalog
+        </a>
+        {% if user.is_authenticated %}
+          <a href="{% if user.role != 'PENGHUNI' %}{% url 'dashboard_pemilik' %}{% else %}{% url 'tagihan_page' %}{% endif %}" class="inline-flex items-center justify-center gap-2 font-ui text-sm font-semibold bg-white/15 hover:bg-white/25 border border-white/25 text-white px-5 py-3.5 rounded-2xl transition-colors min-h-[48px]">
+            <i data-lucide="{% if user.role != 'PENGHUNI' %}chart-column{% else %}receipt{% endif %}" class="w-4 h-4"></i>
+            {% if user.role != 'PENGHUNI' %}Buka Dashboard{% else %}Tagihan Saya{% endif %}
+          </a>
+        {% else %}
+          <a href="{% url 'login' %}" class="inline-flex items-center justify-center gap-2 font-ui text-sm font-semibold bg-white/15 hover:bg-white/25 border border-white/25 text-white px-5 py-3.5 rounded-2xl transition-colors min-h-[48px]">
+            <i data-lucide="log-in" class="w-4 h-4"></i> Masuk Akun
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="lg:col-span-5 grid grid-cols-3 lg:grid-cols-1 gap-2 sm:gap-3.5">
+      <div class="rounded-2xl bg-white/14 backdrop-blur-xs border border-white/20 p-2.5 sm:p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-1">
+        <div>
+          <p class="font-ui text-[10px] sm:text-xs font-bold uppercase tracking-wider text-teal-100">Total Kamar</p>
+          <p class="font-judul text-lg sm:text-2xl font-extrabold text-white mt-0.5 leading-tight">{{ total_kamar }} <span class="block sm:inline text-[11px] sm:text-sm font-ui font-semibold text-teal-100">kamar</span></p>
+        </div>
+        <span class="hidden lg:flex w-10 h-10 rounded-xl bg-white/15 items-center justify-center text-teal-50 shrink-0">
+          <i data-lucide="bed-double" class="w-5 h-5"></i>
+        </span>
+      </div>
+
+      <div class="rounded-2xl bg-white/14 backdrop-blur-xs border border-white/20 p-2.5 sm:p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-1">
+        <div>
+          <p class="font-ui text-[10px] sm:text-xs font-bold uppercase tracking-wider text-teal-100">Tarif Sewa</p>
+          <p class="font-judul text-sm sm:text-2xl font-extrabold text-amber-300 mt-0.5 leading-tight">Rp550.000<span class="block sm:inline text-[11px] sm:text-xs font-ui font-semibold text-teal-100"> /bulan</span></p>
+        </div>
+        <span class="hidden lg:flex w-10 h-10 rounded-xl bg-amber-400/20 items-center justify-center text-amber-300 shrink-0">
+          <i data-lucide="wallet" class="w-5 h-5"></i>
+        </span>
+      </div>
+
+      <div class="rounded-2xl bg-white/14 backdrop-blur-xs border border-white/20 p-2.5 sm:p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-1">
+        <div>
+          <p class="font-ui text-[10px] sm:text-xs font-bold uppercase tracking-wider text-teal-100">Kosong</p>
+          <p class="font-judul text-lg sm:text-2xl font-extrabold text-white mt-0.5 leading-tight">
+            {% if status_groups and status_groups.0.grouper == "Kosong" %}{{ status_groups.0.list|length }}{% else %}0{% endif %}
+            <span class="block sm:inline text-[11px] sm:text-sm font-ui font-semibold text-teal-100">tersedia</span>
+          </p>
+        </div>
+        <span class="hidden lg:flex w-10 h-10 rounded-xl bg-emerald-400/20 items-center justify-center text-emerald-200 shrink-0">
+          <i data-lucide="calendar-check" class="w-5 h-5"></i>
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="mt-8 sm:mt-10 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+  <div>
+    <p class="section-kicker">Pilihan Hunian</p>
+    <h2 class="font-judul text-2xl sm:text-3xl font-extrabold text-ink mt-1">Katalog Kamar</h2>
+    <p class="text-muted text-sm mt-1">Pilih kamar yang tersedia untuk melihat rincian fasilitas atau mengajukan jadwal survei.</p>
+  </div>
+  <a href="{% url 'katalog_alias' %}" class="inline-flex items-center gap-1.5 font-ui text-sm font-bold text-primary hover:text-primary-dark shrink-0">
+    Filter &amp; cari kamar <i data-lucide="search" class="w-4 h-4"></i>
+  </a>
+</div>
+{% else %}
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+  <div>
+    <p class="section-kicker">Kost Bapak Sugiono &middot; Kota Semarang</p>
+    <h1 class="font-judul text-3xl sm:text-4xl font-extrabold text-ink mt-1">Katalog Kamar</h1>
+    <p class="text-muted text-sm sm:text-base mt-1">Sepuluh kamar nyaman dengan tarif flat Rp550.000 per bulan.</p>
+  </div>
+  <div class="inline-flex items-center gap-2 self-start sm:self-auto px-3.5 py-2 rounded-2xl bg-white border border-teal-100 shadow-xs font-ui text-xs font-semibold text-ink">
+    <span class="w-2 h-2 rounded-full bg-lunas"></span>
+    {% if filter_aktif %}
+      Menampilkan <strong>{{ kamar_list|length }}</strong> dari {{ total_kamar }} kamar
+    {% else %}
+      <strong>{% if status_groups and status_groups.0.grouper == "Kosong" %}{{ status_groups.0.list|length }}{% else %}0{% endif %}</strong> kamar kosong dari {{ total_kamar }} kamar
+    {% endif %}
+  </div>
+</div>
+
+<div class="sm:hidden mt-5 space-y-3">
+  <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
+    <a href="{% url 'katalog_alias' %}" class="shrink-0 inline-flex items-center gap-1.5 font-ui text-xs font-semibold px-3.5 py-2 rounded-full transition-colors {% if not filter_aktif %}bg-primary text-white shadow-xs{% else %}bg-white text-slate-700 border border-slate-200{% endif %}">
+      Semua
+    </a>
+    <a href="{% url 'katalog_alias' %}?status=Kosong" class="shrink-0 inline-flex items-center gap-1.5 font-ui text-xs font-semibold px-3.5 py-2 rounded-full transition-colors {% if filter_status == 'Kosong' %}bg-primary text-white shadow-xs{% else %}bg-white text-slate-700 border border-slate-200{% endif %}">
+      <span class="w-1.5 h-1.5 rounded-full {% if filter_status == 'Kosong' %}bg-white{% else %}bg-lunas{% endif %}"></span> Kosong
+    </a>
+    <a href="{% url 'katalog_alias' %}?status=Terisi" class="shrink-0 inline-flex items-center gap-1.5 font-ui text-xs font-semibold px-3.5 py-2 rounded-full transition-colors {% if filter_status == 'Terisi' %}bg-primary text-white shadow-xs{% else %}bg-white text-slate-700 border border-slate-200{% endif %}">
+      <span class="w-1.5 h-1.5 rounded-full {% if filter_status == 'Terisi' %}bg-white{% else %}bg-terlambat{% endif %}"></span> Terisi
+    </a>
+    {% for item in opsi_fasilitas %}
+    <a href="{% url 'katalog_alias' %}?fasilitas={{ item|urlencode }}" class="shrink-0 inline-flex items-center font-ui text-xs font-semibold px-3.5 py-2 rounded-full transition-colors {% if filter_fasilitas == item %}bg-primary text-white shadow-xs{% else %}bg-white text-slate-700 border border-slate-200{% endif %}">
+      {{ item }}
+    </a>
+    {% endfor %}
+    <button type="button" onclick="document.getElementById('panel-filter-katalog').classList.toggle('hidden')" class="shrink-0 inline-flex items-center gap-1.5 font-ui text-xs font-semibold px-3.5 py-2 rounded-full bg-amber-50 text-menunggu border border-amber-200">
+      <i data-lucide="search" class="w-3.5 h-3.5"></i> Filter Lain
+    </button>
+  </div>
+</div>
+
+<form id="panel-filter-katalog" method="get" action="{% url 'katalog_alias' %}" class="{% if not filter_aktif %}hidden sm:block{% endif %} card-elevated rounded-2xl p-4 sm:p-5 mt-3 sm:mt-6">
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+    <div class="lg:col-span-2">
+      <label for="filter-status" class="block section-kicker mb-1.5">Status</label>
+      <select id="filter-status" name="status" class="w-full border border-slate-200 focus:border-primary focus:outline-none rounded-xl px-3 py-2.5 text-sm bg-slate-50/70 focus:bg-white transition-colors">
         <option value="" {% if not filter_status %}selected{% endif %}>Semua Status</option>
         <option value="Kosong" {% if filter_status == "Kosong" %}selected{% endif %}>Kosong</option>
         <option value="Terisi" {% if filter_status == "Terisi" %}selected{% endif %}>Terisi</option>
       </select>
     </div>
-    <div>
-      <label for="filter-fasilitas" class="block font-ui text-xs font-semibold text-muted mb-1">Fasilitas</label>
-      <input id="filter-fasilitas" name="fasilitas" type="text" list="opsi-fasilitas" value="{{ filter_fasilitas }}" placeholder="Contoh: WiFi" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm">
+    <div class="lg:col-span-3">
+      <label for="filter-fasilitas" class="block section-kicker mb-1.5">Fasilitas</label>
+      <input id="filter-fasilitas" name="fasilitas" type="text" list="opsi-fasilitas" value="{{ filter_fasilitas }}" placeholder="Contoh: WiFi, Kasur" class="w-full border border-slate-200 focus:border-primary focus:outline-none rounded-xl px-3 py-2.5 text-sm bg-slate-50/70 focus:bg-white transition-colors">
       <datalist id="opsi-fasilitas">
         {% for item in opsi_fasilitas %}
           <option value="{{ item }}"></option>
         {% endfor %}
       </datalist>
     </div>
-    <div>
-      <label for="filter-harga-min" class="block font-ui text-xs font-semibold text-muted mb-1">Harga Min (Rp)</label>
-      <input id="filter-harga-min" name="harga_min" type="number" min="0" step="50000" value="{{ filter_harga_min }}" placeholder="0" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm">
+    <div class="lg:col-span-2">
+      <label for="filter-harga-min" class="block section-kicker mb-1.5">Harga Min (Rp)</label>
+      <input id="filter-harga-min" name="harga_min" type="number" min="0" step="50000" value="{{ filter_harga_min }}" placeholder="0" class="w-full border border-slate-200 focus:border-primary focus:outline-none rounded-xl px-3 py-2.5 text-sm bg-slate-50/70 focus:bg-white transition-colors">
     </div>
-    <div>
-      <label for="filter-harga-maks" class="block font-ui text-xs font-semibold text-muted mb-1">Harga Maks (Rp)</label>
-      <input id="filter-harga-maks" name="harga_maks" type="number" min="0" step="50000" value="{{ filter_harga_maks }}" placeholder="550000" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm">
+    <div class="lg:col-span-2">
+      <label for="filter-harga-maks" class="block section-kicker mb-1.5">Harga Maks (Rp)</label>
+      <input id="filter-harga-maks" name="harga_maks" type="number" min="0" step="50000" value="{{ filter_harga_maks }}" placeholder="550000" class="w-full border border-slate-200 focus:border-primary focus:outline-none rounded-xl px-3 py-2.5 text-sm bg-slate-50/70 focus:bg-white transition-colors">
     </div>
-    <div class="flex gap-2">
-      <button type="submit" class="flex-1 inline-flex items-center justify-center gap-1.5 font-ui text-sm font-semibold bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-xl">
+    <div class="lg:col-span-3 flex gap-2">
+      <button type="submit" class="flex-1 inline-flex items-center justify-center gap-1.5 font-ui text-sm font-bold bg-primary hover:bg-primary-dark text-white px-4 py-2.5 rounded-xl shadow-sm shadow-teal-900/15 transition-colors min-h-[42px]">
         <i data-lucide="search" class="w-4 h-4"></i> Filter
       </button>
       {% if filter_aktif %}
-      <a href="{% url 'katalog' %}" class="inline-flex items-center justify-center gap-1 font-ui text-sm font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-ink px-3 py-2 rounded-xl">
+      <a href="{% url 'katalog_alias' %}" class="inline-flex items-center justify-center gap-1 font-ui text-sm font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-ink px-3.5 py-2.5 rounded-xl min-h-[42px]">
         <i data-lucide="x" class="w-4 h-4"></i> Reset
       </a>
       {% endif %}
     </div>
   </div>
+  <div class="hidden sm:flex items-center gap-2 flex-wrap mt-3.5 pt-3.5 border-t border-slate-100">
+    <span class="section-kicker mr-1">Cepat:</span>
+    <a href="{% url 'katalog_alias' %}" class="font-ui text-xs font-semibold px-3 py-1 rounded-full transition-colors {% if not filter_aktif %}bg-teal-50 text-primary-dark border border-teal-200{% else %}bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200/70{% endif %}">Semua ({{ total_kamar }})</a>
+    <a href="{% url 'katalog_alias' %}?status=Kosong" class="font-ui text-xs font-semibold px-3 py-1 rounded-full transition-colors {% if filter_status == 'Kosong' %}bg-teal-50 text-primary-dark border border-teal-200{% else %}bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200/70{% endif %}">Hanya Kosong</a>
+    <a href="{% url 'katalog_alias' %}?status=Terisi" class="font-ui text-xs font-semibold px-3 py-1 rounded-full transition-colors {% if filter_status == 'Terisi' %}bg-teal-50 text-primary-dark border border-teal-200{% else %}bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200/70{% endif %}">Terisi</a>
+  </div>
 </form>
+{% endif %}
 
-{% if filter_aktif %}
-<p class="text-sm text-muted mt-3">Menampilkan {{ kamar_list|length }} dari {{ total_kamar }} kamar.</p>
+{% if current_url == 'katalog' and not filter_aktif %}
+<div class="sm:hidden mt-4">
+  <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
+    <a href="{% url 'katalog_alias' %}" class="shrink-0 font-ui text-xs font-semibold px-3.5 py-2 rounded-full bg-primary text-white shadow-xs">Semua Kamar</a>
+    <a href="{% url 'katalog_alias' %}?status=Kosong" class="shrink-0 inline-flex items-center gap-1.5 font-ui text-xs font-semibold px-3.5 py-2 rounded-full bg-white text-slate-700 border border-slate-200">
+      <span class="w-1.5 h-1.5 rounded-full bg-lunas"></span> Kosong
+    </a>
+    <a href="{% url 'katalog_alias' %}?status=Terisi" class="shrink-0 inline-flex items-center gap-1.5 font-ui text-xs font-semibold px-3.5 py-2 rounded-full bg-white text-slate-700 border border-slate-200">
+      <span class="w-1.5 h-1.5 rounded-full bg-terlambat"></span> Terisi
+    </a>
+    {% for item in opsi_fasilitas %}
+    <a href="{% url 'katalog_alias' %}?fasilitas={{ item|urlencode }}" class="shrink-0 font-ui text-xs font-semibold px-3.5 py-2 rounded-full bg-white text-slate-700 border border-slate-200">{{ item }}</a>
+    {% endfor %}
+  </div>
+</div>
 {% endif %}
 
 {% if kamar_list %}
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-6">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 mt-5 sm:mt-6">
   {% for kamar in kamar_list %}
-  <article class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
-    <div class="relative">
+  <article class="room-card rounded-2xl overflow-hidden flex flex-col group">
+    <div class="relative h-36 sm:h-48 overflow-hidden">
       {% if kamar.foto %}
-        <img src="{{ kamar.foto.url }}" alt="Foto Kamar {{ kamar.nomor }}" class="w-full h-44 object-cover">
+        <img src="{{ kamar.foto.url }}" alt="Foto Kamar {{ kamar.nomor }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
       {% else %}
-        <div class="w-full h-44 bg-teal-50 flex items-center justify-center">
-          <i data-lucide="bed-double" class="w-12 h-12 text-primary"></i>
+        <div class="kamar-placeholder w-full h-full flex flex-col items-center justify-center relative">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/85 backdrop-blur-xs border border-teal-200/80 shadow-sm flex items-center justify-center group-hover:scale-105 transition-transform duration-200">
+            <i data-lucide="bed-double" class="w-9 h-9 sm:w-11 sm:h-11 text-primary-dark"></i>
+          </div>
+          <span class="absolute bottom-3 left-3 font-ui text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-white/80 backdrop-blur-xs text-primary-dark border border-teal-200/60">
+            Tipe {{ kamar.tipe }}
+          </span>
         </div>
       {% endif %}
+
       {% if kamar.status == "Terisi" %}
-        <span class="absolute top-3 right-3 text-xs font-ui font-semibold px-2.5 py-1 rounded-full bg-red-50 text-terlambat shadow-sm">Terisi</span>
+        <span class="absolute top-3 right-3 inline-flex items-center gap-1.5 text-xs font-ui font-bold px-3 py-1 rounded-full bg-white/95 backdrop-blur-xs text-terlambat border border-red-200 shadow-sm">
+          <span class="w-1.5 h-1.5 rounded-full bg-terlambat"></span> Terisi
+        </span>
       {% else %}
-        <span class="absolute top-3 right-3 text-xs font-ui font-semibold px-2.5 py-1 rounded-full bg-green-50 text-lunas shadow-sm">Kosong</span>
+        <span class="absolute top-3 right-3 inline-flex items-center gap-1.5 text-xs font-ui font-bold px-3 py-1 rounded-full bg-white/95 backdrop-blur-xs text-lunas border border-emerald-200 shadow-sm">
+          <span class="w-1.5 h-1.5 rounded-full bg-lunas"></span> Kosong
+        </span>
       {% endif %}
     </div>
-    <div class="p-4 flex-1 flex flex-col">
-      <h2 class="font-judul text-lg font-extrabold text-ink">Kamar {{ kamar.nomor }}</h2>
-      <p class="text-muted text-sm mt-0.5">{{ kamar.tipe }}</p>
-      <p class="font-ui text-lg font-bold text-primary mt-2">{{ kamar.harga_bulanan|rupiah }}<span class="text-sm font-medium text-muted"> / bulan</span></p>
-      <p class="text-sm text-muted mt-1 flex-1">{{ kamar.fasilitas }}</p>
-      <a href="{% url 'detail_kamar' kamar.id %}" class="mt-4 inline-flex items-center justify-center gap-2 w-full text-center font-ui font-semibold bg-accent hover:bg-amber-600 text-white px-4 py-2 rounded-xl"><i data-lucide="eye" class="w-4 h-4"></i> Lihat Detail</a>
+
+    <div class="p-4 sm:p-5 flex-1 flex flex-col">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="font-judul text-lg sm:text-xl font-extrabold text-ink leading-tight">Kamar {{ kamar.nomor }}</h3>
+          <p class="font-ui text-xs font-medium text-muted mt-0.5">{{ kamar.tipe }} &middot; Kost Bapak Sugiono</p>
+        </div>
+      </div>
+
+      <div class="mt-3 pb-3 border-b border-slate-100">
+        <p class="font-judul text-2xl font-extrabold text-primary tracking-tight leading-none">
+          {{ kamar.harga_bulanan|rupiah }}<span class="font-ui text-xs font-semibold text-muted"> /bulan</span>
+        </p>
+      </div>
+
+      <div class="mt-3 flex flex-wrap gap-1.5 flex-1 content-start">
+        {% for item in kamar.daftar_fasilitas %}
+          <span class="inline-flex items-center font-ui text-[11px] font-medium px-2.5 py-1 rounded-lg bg-teal-50/80 text-primary-dark border border-teal-100/90">{{ item }}</span>
+        {% empty %}
+          <span class="text-xs text-muted">{{ kamar.fasilitas }}</span>
+        {% endfor %}
+      </div>
+
+      <a href="{% url 'detail_kamar' kamar.id %}" class="mt-4 inline-flex items-center justify-center gap-2 w-full min-h-[44px] font-ui text-sm font-bold bg-accent hover:bg-amber-600 text-white px-4 py-2.5 rounded-xl shadow-sm shadow-amber-500/20 hover:shadow-md transition-all">
+        <i data-lucide="eye" class="w-4 h-4"></i> Lihat Detail
+      </a>
     </div>
   </article>
   {% endfor %}
 </div>
 {% else %}
-<div class="bg-white rounded-2xl shadow-sm p-8 text-center mt-6">
-  <i data-lucide="home" class="w-10 h-10 mx-auto text-primary"></i>
+<div class="card-elevated rounded-3xl p-8 sm:p-12 text-center mt-6">
+  <div class="w-16 h-16 mx-auto rounded-2xl bg-teal-50 border border-teal-100 flex items-center justify-center text-primary">
+    <i data-lucide="home" class="w-8 h-8"></i>
+  </div>
   {% if total_kamar == 0 %}
-    <p class="mt-3 text-muted">Belum ada kamar. Jalankan python manage.py seed_kos untuk mengisi data demo.</p>
+    <h2 class="font-judul text-xl font-extrabold text-ink mt-4">Belum ada data kamar</h2>
+    <p class="mt-2 text-sm text-muted max-w-md mx-auto">Belum ada kamar. Jalankan python manage.py seed_kos untuk mengisi data demo.</p>
   {% else %}
-    <p class="mt-3 text-muted">Tidak ada kamar yang sesuai dengan filter pencarian.</p>
-    <a href="{% url 'katalog' %}" class="mt-4 inline-flex items-center gap-1.5 font-ui text-sm font-semibold bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-xl">
+    <h2 class="font-judul text-xl font-extrabold text-ink mt-4">Kamar tidak ditemukan</h2>
+    <p class="mt-2 text-sm text-muted max-w-md mx-auto">Tidak ada kamar yang sesuai dengan filter pencarian.</p>
+    <a href="{% url 'katalog_alias' %}" class="mt-5 inline-flex items-center gap-2 font-ui text-sm font-bold bg-primary hover:bg-primary-dark text-white px-5 py-2.5 rounded-xl shadow-sm">
       <i data-lucide="x" class="w-4 h-4"></i> Reset Filter
     </a>
   {% endif %}
 </div>
 {% endif %}
+{% endwith %}
 {% endblock %}

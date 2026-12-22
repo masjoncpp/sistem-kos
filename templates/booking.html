@@ -3,81 +3,159 @@
 {% block title %}Booking Survei | Kost Bapak Sugiono{% endblock %}
 
 {% block content %}
-<h1 class="font-judul text-2xl sm:text-3xl font-extrabold">Booking Survei</h1>
-<p class="text-muted text-sm sm:text-base mt-1">Permintaan survei kamar dikonfirmasi maksimal 24 jam sejak diajukan.</p>
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+  <div>
+    <p class="section-kicker">Jadwal Kunjungan Calon Penghuni</p>
+    <h1 class="font-judul text-3xl sm:text-4xl font-extrabold text-ink mt-1">Booking Survei</h1>
+    <p class="text-muted text-sm sm:text-base mt-1">Permintaan survei kamar dikonfirmasi maksimal 24 jam sejak diajukan (BR-04).</p>
+  </div>
+  <a href="{% url 'katalog_alias' %}" class="self-start sm:self-auto inline-flex items-center gap-1.5 font-ui text-xs sm:text-sm font-bold bg-white hover:bg-teal-50 border border-slate-200 text-primary-dark px-4 py-2.5 rounded-xl shadow-xs transition-colors">
+    <i data-lucide="home" class="w-4 h-4"></i> Lihat Katalog Kamar
+  </a>
+</div>
 
 {% if booking_list %}
-<div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-x-auto mt-6">
-  <table class="w-full text-sm">
-    <thead>
-      <tr class="text-left text-muted border-b bg-bg">
-        <th class="py-3 px-4 font-ui text-xs font-semibold">Kamar</th>
-        <th class="py-3 px-4 font-ui text-xs font-semibold">Pemohon</th>
-        <th class="py-3 px-4 font-ui text-xs font-semibold">Jadwal Survei</th>
-        <th class="py-3 px-4 font-ui text-xs font-semibold">Diajukan</th>
-        <th class="py-3 px-4 font-ui text-xs font-semibold">Status</th>
-        {% if is_pengelola_user %}
-        <th class="py-3 px-4 font-ui text-xs font-semibold">Aksi</th>
-        {% endif %}
-      </tr>
-    </thead>
-    <tbody>
-      {% for booking in booking_list %}
-      <tr class="border-b last:border-0">
-        <td class="py-3 px-4 font-semibold">
-          <a href="{% url 'detail_kamar' booking.kamar.id %}" class="text-primary hover:underline">Kamar {{ booking.kamar.nomor }}</a>
-        </td>
-        <td class="py-3 px-4">
-          <p class="font-medium">{{ booking.nama }}</p>
-          <p class="text-xs text-muted">{{ booking.no_hp }}</p>
-        </td>
-        <td class="py-3 px-4">{{ booking.tanggal_survai|date:"d M Y H:i" }}</td>
-        <td class="py-3 px-4 text-muted">{{ booking.created_at|date:"d M Y H:i" }}</td>
-        <td class="py-3 px-4">
-          {% if booking.status == "Dikonfirmasi" %}
-            <span class="text-xs font-ui font-semibold px-2.5 py-1 rounded-full bg-green-50 text-lunas">Dikonfirmasi</span>
-          {% elif booking.status == "Ditolak" %}
-            <span class="text-xs font-ui font-semibold px-2.5 py-1 rounded-full bg-red-50 text-terlambat">Ditolak</span>
-          {% else %}
-            <span class="text-xs font-ui font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-menunggu">Menunggu</span>
+<div class="neu-card card-accent-teal rounded-2xl overflow-hidden mt-6">
+  <div class="px-5 py-4 border-b border-slate-100 bg-white/80 flex items-center justify-between flex-wrap gap-2">
+    <div>
+      <p class="section-kicker">Antrean Permintaan</p>
+      <h2 class="font-judul text-lg font-extrabold text-ink mt-0.5">Daftar Permintaan Survei</h2>
+    </div>
+    <span class="font-ui text-xs font-bold px-3 py-1 rounded-full bg-teal-50 text-primary-dark border border-teal-100">{{ booking_list|length }} permintaan</span>
+  </div>
+
+  <div class="hidden md:block overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="text-left border-b border-slate-200/80 bg-slate-50/80">
+          <th class="py-3 px-4 section-kicker">Kamar</th>
+          <th class="py-3 px-4 section-kicker">Pemohon</th>
+          <th class="py-3 px-4 section-kicker">Jadwal Survei</th>
+          <th class="py-3 px-4 section-kicker">Diajukan</th>
+          <th class="py-3 px-4 section-kicker">Status</th>
+          {% if is_pengelola_user %}
+          <th class="py-3 px-4 section-kicker text-right">Aksi</th>
           {% endif %}
-        </td>
-        {% if is_pengelola_user %}
-        <td class="py-3 px-4">
-          {% if booking.status == "Menunggu" %}
-            <div class="flex items-center gap-2 flex-wrap">
-              {% if booking.masih_bisa_dikonfirmasi %}
-                <form method="post" action="{% url 'konfirmasi_booking_web' booking.id %}">
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for booking in booking_list %}
+        <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-teal-50/40 transition-colors">
+          <td class="py-3 px-4 whitespace-nowrap">
+            <a href="{% url 'detail_kamar' booking.kamar.id %}" class="inline-flex items-center gap-2 font-ui font-bold text-primary-dark hover:underline">
+              <span class="w-8 h-8 rounded-xl bg-teal-50 border border-teal-100 text-primary flex items-center justify-center shrink-0">
+                <i data-lucide="bed-double" class="w-4 h-4"></i>
+              </span>
+              Kamar {{ booking.kamar.nomor }}
+            </a>
+          </td>
+          <td class="py-3 px-4">
+            <p class="font-ui font-bold text-ink">{{ booking.nama }}</p>
+            <p class="text-xs text-muted">{{ booking.no_hp }}</p>
+          </td>
+          <td class="py-3 px-4 whitespace-nowrap font-ui font-semibold text-ink">{{ booking.tanggal_survai|date:"d M Y H:i" }}</td>
+          <td class="py-3 px-4 whitespace-nowrap text-xs text-muted">{{ booking.created_at|date:"d M Y H:i" }}</td>
+          <td class="py-3 px-4 whitespace-nowrap">
+            {% if booking.status == "Dikonfirmasi" %}
+              <span class="inline-flex items-center gap-1.5 text-xs font-ui font-bold px-3 py-1 rounded-full bg-emerald-50 text-lunas border border-emerald-200/80">
+                <span class="w-1.5 h-1.5 rounded-full bg-lunas"></span> Dikonfirmasi
+              </span>
+            {% elif booking.status == "Ditolak" %}
+              <span class="inline-flex items-center gap-1.5 text-xs font-ui font-bold px-3 py-1 rounded-full bg-red-50 text-terlambat border border-red-200/90">
+                <span class="w-1.5 h-1.5 rounded-full bg-terlambat"></span> Ditolak
+              </span>
+            {% else %}
+              <span class="inline-flex items-center gap-1.5 text-xs font-ui font-bold px-3 py-1 rounded-full bg-amber-50 text-menunggu border border-amber-200/90">
+                <span class="w-1.5 h-1.5 rounded-full bg-menunggu"></span> Menunggu
+              </span>
+            {% endif %}
+          </td>
+          {% if is_pengelola_user %}
+          <td class="py-3 px-4 text-right whitespace-nowrap">
+            {% if booking.status == "Menunggu" %}
+              <div class="inline-flex items-center justify-end gap-2 flex-wrap">
+                {% if booking.masih_bisa_dikonfirmasi %}
+                  <form method="post" action="{% url 'konfirmasi_booking_web' booking.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="inline-flex items-center gap-1.5 font-ui text-xs font-bold bg-primary hover:bg-primary-dark text-white px-3.5 py-2 rounded-xl shadow-xs">
+                      <i data-lucide="check" class="w-3.5 h-3.5"></i> Konfirmasi
+                    </button>
+                  </form>
+                {% else %}
+                  <span class="inline-flex items-center gap-1 text-xs font-ui font-bold text-terlambat bg-red-50 border border-red-200 px-2.5 py-1.5 rounded-xl">
+                    <i data-lucide="triangle-alert" class="w-3.5 h-3.5"></i> Lewat 24 jam
+                  </span>
+                {% endif %}
+                <form method="post" action="{% url 'tolak_booking_web' booking.id %}">
                   {% csrf_token %}
-                  <button type="submit" class="inline-flex items-center gap-1 font-ui text-xs font-semibold bg-primary hover:bg-primary-dark text-white px-3 py-1.5 rounded-lg">
-                    <i data-lucide="check" class="w-3.5 h-3.5"></i> Konfirmasi
+                  <button type="submit" class="inline-flex items-center gap-1 font-ui text-xs font-bold bg-red-50 hover:bg-red-100 border border-red-200 text-terlambat px-3.5 py-2 rounded-xl">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i> Tolak
                   </button>
                 </form>
-              {% else %}
-                <span class="text-xs text-terlambat font-semibold">Lewat 24 jam</span>
-              {% endif %}
-              <form method="post" action="{% url 'tolak_booking_web' booking.id %}">
-                {% csrf_token %}
-                <button type="submit" class="inline-flex items-center gap-1 font-ui text-xs font-semibold bg-white border border-slate-200 hover:bg-red-50 text-terlambat px-3 py-1.5 rounded-lg">
-                  <i data-lucide="x" class="w-3.5 h-3.5"></i> Tolak
-                </button>
-              </form>
-            </div>
-          {% else %}
-            <span class="text-xs text-muted">{{ booking.status }}</span>
+              </div>
+            {% else %}
+              <span class="text-xs font-ui font-semibold text-muted">{{ booking.status }}</span>
+            {% endif %}
+          </td>
           {% endif %}
-        </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="md:hidden divide-y divide-slate-100">
+    {% for booking in booking_list %}
+    <div class="p-4">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <a href="{% url 'detail_kamar' booking.kamar.id %}" class="font-ui text-base font-extrabold text-primary-dark hover:underline">Kamar {{ booking.kamar.nomor }}</a>
+          <p class="font-ui text-sm font-semibold text-ink mt-0.5">{{ booking.nama }} &middot; <span class="text-muted font-normal">{{ booking.no_hp }}</span></p>
+        </div>
+        {% if booking.status == "Dikonfirmasi" %}
+          <span class="shrink-0 text-[11px] font-ui font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-lunas border border-emerald-200">Dikonfirmasi</span>
+        {% elif booking.status == "Ditolak" %}
+          <span class="shrink-0 text-[11px] font-ui font-bold px-2.5 py-1 rounded-full bg-red-50 text-terlambat border border-red-200">Ditolak</span>
+        {% else %}
+          <span class="shrink-0 text-[11px] font-ui font-bold px-2.5 py-1 rounded-full bg-amber-50 text-menunggu border border-amber-200">Menunggu</span>
         {% endif %}
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+      </div>
+      <div class="mt-2.5 text-xs text-muted space-y-1">
+        <p class="flex items-center gap-1.5"><i data-lucide="calendar" class="w-3.5 h-3.5 text-primary"></i> Survei: <strong class="text-ink">{{ booking.tanggal_survai|date:"d M Y H:i" }}</strong></p>
+        <p class="flex items-center gap-1.5"><i data-lucide="clock" class="w-3.5 h-3.5 text-slate-400"></i> Diajukan: {{ booking.created_at|date:"d M Y H:i" }}</p>
+      </div>
+      {% if is_pengelola_user and booking.status == "Menunggu" %}
+      <div class="mt-3 grid grid-cols-2 gap-2">
+        {% if booking.masih_bisa_dikonfirmasi %}
+        <form method="post" action="{% url 'konfirmasi_booking_web' booking.id %}">
+          {% csrf_token %}
+          <button type="submit" class="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 font-ui text-xs font-bold bg-primary text-white px-3 py-2 rounded-xl">
+            <i data-lucide="check" class="w-4 h-4"></i> Konfirmasi
+          </button>
+        </form>
+        {% else %}
+        <div class="flex items-center justify-center text-xs font-ui font-bold text-terlambat bg-red-50 border border-red-200 rounded-xl px-2">Lewat 24 jam</div>
+        {% endif %}
+        <form method="post" action="{% url 'tolak_booking_web' booking.id %}">
+          {% csrf_token %}
+          <button type="submit" class="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 font-ui text-xs font-bold bg-red-50 border border-red-200 text-terlambat px-3 py-2 rounded-xl">
+            <i data-lucide="x" class="w-4 h-4"></i> Tolak
+          </button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
 </div>
 {% else %}
-<div class="bg-white rounded-2xl shadow-sm p-8 text-center mt-6">
-  <i data-lucide="calendar-check" class="w-10 h-10 mx-auto text-primary"></i>
-  <p class="mt-3 text-muted">Belum ada permintaan booking survei.</p>
-  <a href="{% url 'katalog' %}" class="mt-4 inline-flex items-center gap-1.5 font-ui text-sm font-semibold bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-xl">
+<div class="neu-card card-accent-teal rounded-3xl p-8 sm:p-12 text-center mt-6">
+  <div class="w-20 h-20 mx-auto rounded-3xl bg-teal-50 border border-teal-200/80 text-primary flex items-center justify-center">
+    <i data-lucide="calendar-check" class="w-10 h-10"></i>
+  </div>
+  <h2 class="font-judul text-xl font-extrabold text-ink mt-4">Belum ada permintaan booking survei</h2>
+  <p class="mt-2 text-sm text-muted max-w-md mx-auto">Pilih kamar kosong dari katalog untuk menjadwalkan kunjungan survei bersama pengelola kos.</p>
+  <a href="{% url 'katalog_alias' %}" class="mt-5 inline-flex items-center gap-2 font-ui text-sm font-bold bg-primary hover:bg-primary-dark text-white px-5 py-2.5 rounded-xl shadow-sm">
     <i data-lucide="home" class="w-4 h-4"></i> Lihat Katalog Kamar
   </a>
 </div>
