@@ -21,6 +21,7 @@ from kamar.views import (
 )
 from laporan.views import (
     dashboard_pemilik,
+    rekap_bulanan,
     rekap_csv,
     rekap_json,
     rekap_pdf,
@@ -95,6 +96,7 @@ urlpatterns = [
         simulator_bayar,
         name="simulator_bayar",
     ),
+    path("laporan/rekap/", rekap_bulanan, name="rekap_bulanan"),
     path("laporan/rekap.pdf", rekap_pdf, name="rekap_pdf"),
     path("laporan/rekap.csv", rekap_csv, name="rekap_csv"),
     path("api/laporan/rekap/", rekap_json, name="rekap_json"),

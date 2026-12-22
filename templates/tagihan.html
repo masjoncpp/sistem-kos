@@ -1,48 +1,49 @@
 {% extends "base.html" %}
+{% load format_id %}
 
 {% block title %}Tagihan | Kost Bapak Sugiono{% endblock %}
 
 {% block content %}
-<h1 class="font-judul text-3xl font-extrabold">Tagihan</h1>
-<p class="text-muted mt-1">Tagihan sewa Rp550.000 per bulan. Bayar manual dengan bukti transfer, atau lewat simulator gateway.</p>
+<h1 class="font-judul text-2xl sm:text-3xl font-extrabold">Tagihan</h1>
+<p class="text-muted text-sm sm:text-base mt-1">Tagihan sewa Rp550.000 per bulan. Bayar manual dengan bukti transfer, atau lewat simulator gateway.</p>
 
 {% if tagihan_list %}
 <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-x-auto mt-6">
   <table class="w-full text-sm">
     <thead>
       <tr class="text-left text-muted border-b bg-bg">
-        <th class="py-3 px-4 font-ui">Periode</th>
-        <th class="py-3 px-4 font-ui">Kamar</th>
-        <th class="py-3 px-4 font-ui">Penghuni</th>
-        <th class="py-3 px-4 font-ui">Jumlah</th>
-        <th class="py-3 px-4 font-ui">Jatuh Tempo</th>
-        <th class="py-3 px-4 font-ui">Status</th>
-        <th class="py-3 px-4 font-ui">Aksi</th>
+        <th class="py-3 px-4 font-ui text-xs font-semibold">Periode</th>
+        <th class="py-3 px-4 font-ui text-xs font-semibold">Kamar</th>
+        <th class="py-3 px-4 font-ui text-xs font-semibold">Penghuni</th>
+        <th class="py-3 px-4 font-ui text-xs font-semibold">Jumlah</th>
+        <th class="py-3 px-4 font-ui text-xs font-semibold">Jatuh Tempo</th>
+        <th class="py-3 px-4 font-ui text-xs font-semibold">Status</th>
+        <th class="py-3 px-4 font-ui text-xs font-semibold">Aksi</th>
       </tr>
     </thead>
     <tbody>
       {% for tagihan in tagihan_list %}
       <tr class="border-b last:border-0">
-        <td class="py-3 px-4">{{ tagihan.periode }}</td>
-        <td class="py-3 px-4">{{ tagihan.kamar.nomor }}</td>
+        <td class="py-3 px-4 whitespace-nowrap">{{ tagihan.periode }}</td>
+        <td class="py-3 px-4 whitespace-nowrap">{{ tagihan.kamar.nomor }}</td>
         <td class="py-3 px-4">{{ tagihan.penghuni.username }}</td>
-        <td class="py-3 px-4">Rp{{ tagihan.jumlah }}</td>
-        <td class="py-3 px-4">{{ tagihan.jatuh_tempo }}</td>
-        <td class="py-3 px-4">
-          {% if tagihan.status == "Lunas" %}<span class="text-xs font-ui font-semibold px-2 py-1 rounded-full bg-green-50 text-lunas">{{ tagihan.status }}</span>
-          {% elif tagihan.status == "Terlambat" %}<span class="text-xs font-ui font-semibold px-2 py-1 rounded-full bg-red-50 text-terlambat">{{ tagihan.status }}</span>
-          {% else %}<span class="text-xs font-ui font-semibold px-2 py-1 rounded-full bg-amber-50 text-menunggu">{{ tagihan.status }}</span>{% endif %}
+        <td class="py-3 px-4 whitespace-nowrap font-medium">{{ tagihan.jumlah|rupiah }}</td>
+        <td class="py-3 px-4 whitespace-nowrap">{{ tagihan.jatuh_tempo }}</td>
+        <td class="py-3 px-4 whitespace-nowrap">
+          {% if tagihan.status == "Lunas" %}<span class="text-xs font-ui font-semibold px-2.5 py-1 rounded-full bg-green-50 text-lunas">{{ tagihan.status }}</span>
+          {% elif tagihan.status == "Terlambat" %}<span class="text-xs font-ui font-semibold px-2.5 py-1 rounded-full bg-red-50 text-terlambat">{{ tagihan.status }}</span>
+          {% else %}<span class="text-xs font-ui font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-menunggu">{{ tagihan.status }}</span>{% endif %}
         </td>
         <td class="py-3 px-4">
           {% if tagihan.status == "Lunas" %}
-            <span class="text-muted">Lunas</span>
+            <span class="text-xs text-muted">Lunas</span>
           {% elif tagihan.status == "Menunggu Verifikasi" %}
             <span class="text-xs font-ui font-medium text-menunggu">Menunggu verifikasi pengelola</span>
           {% elif not is_pengelola_user and penghuni_aktif %}
             <div class="flex items-center gap-2 flex-wrap">
               <form method="post" action="{% url 'mulai_simulator_web' tagihan.id %}">
                 {% csrf_token %}
-                <button type="submit" class="inline-flex items-center gap-1.5 font-ui text-xs font-semibold bg-accent hover:bg-amber-500 text-white px-3 py-1.5 rounded-lg">
+                <button type="submit" class="inline-flex items-center gap-1.5 font-ui text-xs font-semibold bg-accent hover:bg-amber-600 text-white px-3 py-1.5 rounded-lg">
                   <i data-lucide="banknote" class="w-4 h-4"></i> Bayar Sekarang
                 </button>
               </form>
@@ -61,7 +62,7 @@
           <form method="post" action="{% url 'bayar_manual_web' tagihan.id %}" enctype="multipart/form-data" class="space-y-3">
             {% csrf_token %}
             <div class="text-xs text-muted">
-              Transfer ke <strong class="text-ink">{{ rekening.REKENING_BANK }} {{ rekening.NOMOR_REKENING }}</strong> a.n. <strong class="text-ink">{{ rekening.NAMA_REKENING }}</strong> sejumlah <strong class="text-ink">Rp{{ tagihan.jumlah }}</strong>, lalu unggah foto bukti.
+              Transfer ke <strong class="text-ink">{{ rekening.REKENING_BANK }} {{ rekening.NOMOR_REKENING }}</strong> a.n. <strong class="text-ink">{{ rekening.NAMA_REKENING }}</strong> sejumlah <strong class="text-ink">{{ tagihan.jumlah|rupiah }}</strong>, lalu unggah foto bukti.
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
               <div>
@@ -91,7 +92,7 @@
 </div>
 {% else %}
 <div class="bg-white rounded-2xl shadow-sm p-8 text-center mt-6">
-  <i data-lucide="receipt" class="w-10 h-10 mx-auto text-4xl text-primary"></i>
+  <i data-lucide="receipt" class="w-10 h-10 mx-auto text-primary"></i>
   <p class="mt-3 text-muted">Belum ada tagihan.</p>
 </div>
 {% endif %}
@@ -105,23 +106,23 @@
   <table class="w-full text-sm">
     <thead>
       <tr class="text-left text-muted border-b bg-bg">
-        <th class="py-3 px-4 font-ui">Order</th>
-        <th class="py-3 px-4 font-ui">Tagihan</th>
-        <th class="py-3 px-4 font-ui">Penghuni</th>
-        <th class="py-3 px-4 font-ui">Metode</th>
-        <th class="py-3 px-4 font-ui">Bukti</th>
-        <th class="py-3 px-4 font-ui">Status</th>
-        <th class="py-3 px-4 font-ui">Aksi</th>
+        <th class="py-3 px-4 font-ui text-xs font-semibold">Order</th>
+        <th class="py-3 px-4 font-ui text-xs font-semibold">Tagihan</th>
+        <th class="py-3 px-4 font-ui text-xs font-semibold">Penghuni</th>
+        <th class="py-3 px-4 font-ui text-xs font-semibold">Metode</th>
+        <th class="py-3 px-4 font-ui text-xs font-semibold">Bukti</th>
+        <th class="py-3 px-4 font-ui text-xs font-semibold">Status</th>
+        <th class="py-3 px-4 font-ui text-xs font-semibold">Aksi</th>
       </tr>
     </thead>
     <tbody>
       {% for tx in transaksi_manual_list %}
       <tr class="border-b last:border-0">
-        <td class="py-3 px-4 font-medium">{{ tx.order_id }}</td>
-        <td class="py-3 px-4">{{ tx.tagihan.periode }} &middot; Kamar {{ tx.tagihan.kamar.nomor }}</td>
+        <td class="py-3 px-4 font-medium whitespace-nowrap">{{ tx.order_id }}</td>
+        <td class="py-3 px-4 whitespace-nowrap">{{ tx.tagihan.periode }} &middot; Kamar {{ tx.tagihan.kamar.nomor }}</td>
         <td class="py-3 px-4">{{ tx.tagihan.penghuni.username }}</td>
-        <td class="py-3 px-4">{{ tx.get_metode_display }}</td>
-        <td class="py-3 px-4">
+        <td class="py-3 px-4 whitespace-nowrap">{{ tx.get_metode_display }}</td>
+        <td class="py-3 px-4 whitespace-nowrap">
           {% if tx.bukti %}
             <a href="{{ tx.bukti.url }}" target="_blank" class="inline-flex items-center gap-1 text-primary hover:underline font-ui text-xs font-semibold">
               <i data-lucide="eye" class="w-3.5 h-3.5"></i> Lihat Bukti
@@ -130,13 +131,13 @@
             <span class="text-xs text-muted">-</span>
           {% endif %}
         </td>
-        <td class="py-3 px-4">
+        <td class="py-3 px-4 whitespace-nowrap">
           {% if tx.status == "Lunas" %}
-            <span class="text-xs font-ui font-semibold px-2 py-1 rounded-full bg-green-50 text-lunas">{{ tx.status }}</span>
+            <span class="text-xs font-ui font-semibold px-2.5 py-1 rounded-full bg-green-50 text-lunas">{{ tx.status }}</span>
           {% elif tx.status == "Ditolak" or tx.status == "Gagal" %}
-            <span class="text-xs font-ui font-semibold px-2 py-1 rounded-full bg-red-50 text-terlambat">{{ tx.status }}</span>
+            <span class="text-xs font-ui font-semibold px-2.5 py-1 rounded-full bg-red-50 text-terlambat">{{ tx.status }}</span>
           {% else %}
-            <span class="text-xs font-ui font-semibold px-2 py-1 rounded-full bg-amber-50 text-menunggu">{{ tx.status }}</span>
+            <span class="text-xs font-ui font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-menunggu">{{ tx.status }}</span>
           {% endif %}
         </td>
         <td class="py-3 px-4">
@@ -180,26 +181,26 @@
   <table class="w-full text-sm">
     <thead>
       <tr class="text-left text-muted border-b bg-bg">
-        <th class="py-3 px-4 font-ui">Order</th>
-        <th class="py-3 px-4 font-ui">Periode</th>
-        <th class="py-3 px-4 font-ui">Metode</th>
-        <th class="py-3 px-4 font-ui">Status</th>
-        <th class="py-3 px-4 font-ui">Keterangan</th>
+        <th class="py-3 px-4 font-ui text-xs font-semibold">Order</th>
+        <th class="py-3 px-4 font-ui text-xs font-semibold">Periode</th>
+        <th class="py-3 px-4 font-ui text-xs font-semibold">Metode</th>
+        <th class="py-3 px-4 font-ui text-xs font-semibold">Status</th>
+        <th class="py-3 px-4 font-ui text-xs font-semibold">Keterangan</th>
       </tr>
     </thead>
     <tbody>
       {% for tx in transaksi_saya %}
       <tr class="border-b last:border-0">
-        <td class="py-3 px-4 font-medium">{{ tx.order_id }}</td>
-        <td class="py-3 px-4">{{ tx.tagihan.periode }}</td>
-        <td class="py-3 px-4">{{ tx.get_metode_display }}</td>
-        <td class="py-3 px-4">
+        <td class="py-3 px-4 font-medium whitespace-nowrap">{{ tx.order_id }}</td>
+        <td class="py-3 px-4 whitespace-nowrap">{{ tx.tagihan.periode }}</td>
+        <td class="py-3 px-4 whitespace-nowrap">{{ tx.get_metode_display }}</td>
+        <td class="py-3 px-4 whitespace-nowrap">
           {% if tx.status == "Lunas" %}
-            <span class="text-xs font-ui font-semibold px-2 py-1 rounded-full bg-green-50 text-lunas">{{ tx.status }}</span>
+            <span class="text-xs font-ui font-semibold px-2.5 py-1 rounded-full bg-green-50 text-lunas">{{ tx.status }}</span>
           {% elif tx.status == "Ditolak" or tx.status == "Gagal" %}
-            <span class="text-xs font-ui font-semibold px-2 py-1 rounded-full bg-red-50 text-terlambat">{{ tx.status }}</span>
+            <span class="text-xs font-ui font-semibold px-2.5 py-1 rounded-full bg-red-50 text-terlambat">{{ tx.status }}</span>
           {% else %}
-            <span class="text-xs font-ui font-semibold px-2 py-1 rounded-full bg-amber-50 text-menunggu">{{ tx.status }}</span>
+            <span class="text-xs font-ui font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-menunggu">{{ tx.status }}</span>
           {% endif %}
         </td>
         <td class="py-3 px-4 text-xs text-muted">
