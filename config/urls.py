@@ -11,7 +11,14 @@ from django.contrib.auth import views as auth_views
 from django.urls import include, path
 
 from kamar.api import api as kos_api
-from kamar.views import detail_kamar, katalog
+from kamar.views import (
+    ajukan_booking_web,
+    booking_page,
+    detail_kamar,
+    katalog,
+    konfirmasi_booking_web,
+    tolak_booking_web,
+)
 from laporan.views import (
     dashboard_pemilik,
     rekap_csv,
@@ -28,6 +35,22 @@ urlpatterns = [
     path("", katalog, name="katalog"),
     path("katalog/", katalog, name="katalog_alias"),
     path("kamar/<int:kamar_id>/", detail_kamar, name="detail_kamar"),
+    path(
+        "kamar/<int:kamar_id>/booking/",
+        ajukan_booking_web,
+        name="ajukan_booking_web",
+    ),
+    path("booking/", booking_page, name="booking_page"),
+    path(
+        "booking/<int:booking_id>/konfirmasi/",
+        konfirmasi_booking_web,
+        name="konfirmasi_booking_web",
+    ),
+    path(
+        "booking/<int:booking_id>/tolak/",
+        tolak_booking_web,
+        name="tolak_booking_web",
+    ),
     path("dashboard/", dashboard_pemilik, name="dashboard_pemilik"),
     path("tagihan/", tagihan_page, name="tagihan_page"),
     path("tiket/", tiket_page, name="tiket_page"),

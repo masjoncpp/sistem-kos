@@ -59,6 +59,53 @@ class KatalogTest(TestCase):
             buat_kamar("02")
         self.assertEqual(len(self.client.get("/api/kamar/").json()), 2)
 
+    def test_filter_katalog_api_status_fasilitas_harga(self):
+        with self.captureOnCommitCallbacks(execute=True):
+            Kamar.objects.create(
+                nomor="02",
+                tipe="AC",
+                harga_bulanan=650000,
+                status=Kamar.Status.TERISI,
+                fasilitas="Kasur, AC, WiFi",
+            )
+        r_kosong = self.client.get("/api/kamar/?status=Kosong")
+        self.assertEqual(r_kosong.status_code, 200)
+        self.assertEqual(len(r_kosong.json()), 1)
+        self.assertEqual(r_kosong.json()[0]["nomor"], "01")
+
+        r_ac = self.client.get("/api/kamar/?fasilitas=ac")
+        self.assertEqual(len(r_ac.json()), 1)
+        self.assertEqual(r_ac.json()[0]["nomor"], "02")
+
+        r_min = self.client.get("/api/kamar/?harga_min=600000")
+        self.assertEqual(len(r_min.json()), 1)
+        self.assertEqual(r_min.json()[0]["nomor"], "02")
+
+        r_maks = self.client.get("/api/kamar/?harga_maks=550000")
+        self.assertEqual(len(r_maks.json()), 1)
+        self.assertEqual(r_maks.json()[0]["nomor"], "01")
+
+    def test_filter_katalog_web(self):
+        Kamar.objects.create(
+            nomor="02",
+            tipe="Standar",
+            harga_bulanan=550000,
+            status=Kamar.Status.TERISI,
+            fasilitas="Kasur, WiFi",
+        )
+        r1 = self.client.get(
+            "/katalog/?status=Kosong&fasilitas=Kasur&harga_maks=550000"
+        )
+        self.assertEqual(r1.status_code, 200)
+        self.assertContains(r1, "Kamar 01")
+        self.assertNotContains(r1, "Kamar 02")
+
+        r2 = self.client.get("/katalog/?harga_maks=400000")
+        self.assertEqual(r2.status_code, 200)
+        self.assertContains(
+            r2, "Tidak ada kamar yang sesuai dengan filter pencarian."
+        )
+
 
 class BookingTest(TestCase):
     def setUp(self):
@@ -194,3 +241,98 @@ class BookingTest(TestCase):
             "/api/kamar/booking", **header_token(self.pemilik)
         )
         self.assertEqual(len(response.json()), 1)
+
+    def test_booking_web_tanpa_login_redirect(self):
+        response = self.client.post(
+            f"/kamar/{self.kamar.pk}/booking/",
+            {
+                "nama": "Budi",
+                "no_hp": "081234567890",
+                "tanggal_survai": "2026-12-24T10:00",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/login/", response["Location"])
+
+    def test_booking_web_berhasil_dan_halaman_booking(self):
+        self.client.force_login(self.penghuni)
+        response = self.client.post(
+            f"/kamar/{self.kamar.pk}/booking/",
+            {
+                "nama": "Budi",
+                "no_hp": "081234567890",
+                "tanggal_survai": "2026-12-24T10:00",
+                "catatan": "Survei pagi",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["Location"], "/booking/")
+        self.assertEqual(BookingSurvei.objects.count(), 1)
+        booking = BookingSurvei.objects.first()
+        self.assertEqual(booking.status, BookingSurvei.Status.MENUNGGU)
+        halaman = self.client.get("/booking/")
+        self.assertEqual(halaman.status_code, 200)
+        self.assertContains(halaman, "Kamar 01")
+
+    def test_booking_web_kamar_terisi_ditolak(self):
+        self.kamar.status = Kamar.Status.TERISI
+        self.kamar.save()
+        self.client.force_login(self.penghuni)
+        response = self.client.post(
+            f"/kamar/{self.kamar.pk}/booking/",
+            {
+                "nama": "Budi",
+                "no_hp": "081234567890",
+                "tanggal_survai": "2026-12-24T10:00",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(BookingSurvei.objects.count(), 0)
+
+    def test_konfirmasi_booking_web_oleh_pemilik_dan_penghuni_403(self):
+        booking = BookingSurvei.objects.create(
+            kamar=self.kamar,
+            dibuat_oleh=self.penghuni,
+            nama="Budi",
+            no_hp="081234567890",
+            tanggal_survai=timezone.now() + timedelta(days=1),
+        )
+        self.client.force_login(self.penghuni)
+        resp_403 = self.client.post(f"/booking/{booking.pk}/konfirmasi/")
+        self.assertEqual(resp_403.status_code, 403)
+
+        self.client.force_login(self.pemilik)
+        resp_ok = self.client.post(f"/booking/{booking.pk}/konfirmasi/")
+        self.assertEqual(resp_ok.status_code, 302)
+        booking.refresh_from_db()
+        self.assertEqual(booking.status, BookingSurvei.Status.DIKONFIRMASI)
+
+    def test_konfirmasi_booking_web_lewat_24_jam_ditolak(self):
+        booking = BookingSurvei.objects.create(
+            kamar=self.kamar,
+            dibuat_oleh=self.penghuni,
+            nama="Budi",
+            no_hp="081234567890",
+            tanggal_survai=timezone.now() + timedelta(days=1),
+        )
+        BookingSurvei.objects.filter(pk=booking.pk).update(
+            created_at=timezone.now() - timedelta(hours=25)
+        )
+        self.client.force_login(self.pemilik)
+        self.client.post(f"/booking/{booking.pk}/konfirmasi/")
+        booking.refresh_from_db()
+        self.assertEqual(booking.status, BookingSurvei.Status.MENUNGGU)
+
+    def test_tolak_booking_web_oleh_penjaga(self):
+        booking = BookingSurvei.objects.create(
+            kamar=self.kamar,
+            dibuat_oleh=self.penghuni,
+            nama="Budi",
+            no_hp="081234567890",
+            tanggal_survai=timezone.now() + timedelta(days=1),
+        )
+        self.client.force_login(self.penjaga)
+        resp = self.client.post(f"/booking/{booking.pk}/tolak/")
+        self.assertEqual(resp.status_code, 302)
+        booking.refresh_from_db()
+        self.assertEqual(booking.status, BookingSurvei.Status.DITOLAK)

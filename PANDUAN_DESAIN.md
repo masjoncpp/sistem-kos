@@ -70,6 +70,7 @@ Daftar ikon terverifikasi (`lucide@1.94.0`):
 | Tombol Simulasikan Gagal, Tolak verifikasi | `x` |
 | Tombol Unggah bukti transfer | `upload` |
 | Tombol Buat Tiket | `plus` |
+| Tombol Filter katalog | `search` |
 
 ## Komponen
 
