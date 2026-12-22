@@ -96,14 +96,29 @@ def booking_to_dict(booking):
 
 
 @router.get("/", response=list[KamarOut])
-def daftar_kamar(request):
-    cached = cache.get(cache_utils.DAFTAR_KAMAR_KEY)
-    if cached is not None:
-        return cached
-    data = [kamar_to_dict(k) for k in Kamar.objects.all()]
-    cache.set(
-        cache_utils.DAFTAR_KAMAR_KEY, data, cache_utils.TTL_DAFTAR_KAMAR
-    )
+def daftar_kamar(
+    request,
+    status: str | None = None,
+    fasilitas: str | None = None,
+    harga_min: int | None = None,
+    harga_maks: int | None = None,
+):
+    data = cache.get(cache_utils.DAFTAR_KAMAR_KEY)
+    if data is None:
+        data = [kamar_to_dict(k) for k in Kamar.objects.all()]
+        cache.set(
+            cache_utils.DAFTAR_KAMAR_KEY, data, cache_utils.TTL_DAFTAR_KAMAR
+        )
+    if status and status.strip():
+        target = status.strip().lower()
+        data = [d for d in data if d["status"].lower() == target]
+    if fasilitas and fasilitas.strip():
+        cari = fasilitas.strip().lower()
+        data = [d for d in data if cari in d["fasilitas"].lower()]
+    if harga_min is not None:
+        data = [d for d in data if d["harga_bulanan"] >= harga_min]
+    if harga_maks is not None:
+        data = [d for d in data if d["harga_bulanan"] <= harga_maks]
     return data
 
 
