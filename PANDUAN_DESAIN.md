@@ -74,6 +74,7 @@ Daftar ikon terverifikasi (`lucide@1.94.0`):
 | Notifikasi tagihan, pembayaran, dan tiket | `bell` |
 | Informasi batas waktu SLA tiket | `clock` |
 | Tindak lanjut penanganan tiket | `wrench` |
+| Penanda tiket melewati batas SLA | `triangle-alert` |
 
 ## Komponen
 

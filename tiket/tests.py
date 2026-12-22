@@ -5,6 +5,7 @@ from datetime import timedelta
 
 from django.core.exceptions import PermissionDenied
 from django.test import TestCase
+from django.utils import timezone
 
 from accounts.test_helpers import (
     buat_hunian,
@@ -19,6 +20,7 @@ from tiket.models import (
     DetailBarangHilang,
     LogInsidenKehilangan,
     TiketKomplain,
+    TindakLanjut,
 )
 
 
@@ -286,6 +288,133 @@ class TiketTest(TestCase):
             ).count(),
             3,
         )
+
+    def test_transisi_status_ditolak_dan_tindak_lanjut_closed_ditolak(self):
+        tiket = TiketKomplain.objects.create(
+            penghuni=self.budi,
+            kamar=self.kamar,
+            judul="Stopkontak rusak",
+            deskripsi="Stopkontak dekat meja longgar.",
+            prioritas="Sedang",
+        )
+        res_ip = self.client.patch(
+            f"/api/tiket/{tiket.id}",
+            json.dumps({"status": "In Progress"}),
+            content_type="application/json",
+            **header_token(self.penjaga),
+        )
+        self.assertEqual(res_ip.status_code, 200)
+
+        self.client.force_login(self.penjaga)
+        self.client.post(
+            f"/tiket/{tiket.id}/status/",
+            {"status": "Open"},
+        )
+        tiket.refresh_from_db()
+        self.assertEqual(tiket.status, "In Progress")
+
+        res_close = self.client.patch(
+            f"/api/tiket/{tiket.id}",
+            json.dumps({"status": "Closed"}),
+            content_type="application/json",
+            **header_token(self.penjaga),
+        )
+        self.assertEqual(res_close.status_code, 200)
+
+        res_reopen = self.client.patch(
+            f"/api/tiket/{tiket.id}",
+            json.dumps({"status": "In Progress"}),
+            content_type="application/json",
+            **header_token(self.penjaga),
+        )
+        self.assertEqual(res_reopen.status_code, 409)
+
+        res_lanjut = self.client.post(
+            f"/api/tiket/{tiket.id}/tindak-lanjut",
+            json.dumps({"pesan": "Coba tambah setelah closed"}),
+            content_type="application/json",
+            **header_token(self.penjaga),
+        )
+        self.assertEqual(res_lanjut.status_code, 409)
+
+        self.client.post(
+            f"/tiket/{tiket.id}/tindak-lanjut/",
+            {"pesan": "Tindak lanjut web setelah closed"},
+        )
+        self.assertEqual(TindakLanjut.objects.filter(tiket=tiket).count(), 0)
+
+    def test_notifikasi_pengelola_saat_tiket_baru_dibuat(self):
+        pemilik = buat_pengguna("pemilik_tiket", "pemilik123", "PEMILIK")
+        res_api = self.client.post(
+            "/api/tiket/",
+            self._buat_body(),
+            content_type="application/json",
+            **header_token(self.budi),
+        )
+        self.assertEqual(res_api.status_code, 201)
+        self.assertEqual(
+            Notifikasi.objects.filter(
+                penerima=self.penjaga, jenis=Notifikasi.Jenis.TIKET
+            ).count(),
+            1,
+        )
+        self.assertEqual(
+            Notifikasi.objects.filter(
+                penerima=pemilik, jenis=Notifikasi.Jenis.TIKET
+            ).count(),
+            1,
+        )
+
+        self.client.force_login(self.budi)
+        res_web = self.client.post(
+            "/tiket/buat/",
+            {
+                "judul": "Kunci patah",
+                "deskripsi": "Kunci pintu kamar sulit diputar.",
+                "prioritas": "Tinggi",
+            },
+        )
+        self.assertEqual(res_web.status_code, 302)
+        self.assertEqual(
+            Notifikasi.objects.filter(
+                penerima=self.penjaga, jenis=Notifikasi.Jenis.TIKET
+            ).count(),
+            2,
+        )
+        self.assertEqual(
+            Notifikasi.objects.filter(
+                penerima=pemilik, jenis=Notifikasi.Jenis.TIKET
+            ).count(),
+            2,
+        )
+
+    def test_properti_dan_label_melewati_sla(self):
+        tiket = TiketKomplain.objects.create(
+            penghuni=self.budi,
+            kamar=self.kamar,
+            judul="Air mati",
+            deskripsi="Aliran air kamar mandi berhenti.",
+            prioritas="Tinggi",
+        )
+        TiketKomplain.objects.filter(pk=tiket.pk).update(
+            sla_deadline=timezone.now() - timedelta(hours=1)
+        )
+        tiket.refresh_from_db()
+        self.assertTrue(tiket.melewati_sla)
+
+        self.client.force_login(self.budi)
+        res_open = self.client.get("/tiket/")
+        self.assertEqual(res_open.status_code, 200)
+        self.assertContains(res_open, "Lewat SLA")
+
+        tiket.status = TiketKomplain.Status.CLOSED
+        tiket.ditutup_pada = timezone.now()
+        tiket.save(update_fields=["status", "ditutup_pada"])
+        self.assertFalse(tiket.melewati_sla)
+
+        res_closed = self.client.get("/tiket/")
+        self.assertEqual(res_closed.status_code, 200)
+        self.assertNotContains(res_closed, "Lewat SLA")
 
 
 class LogInsidenTest(TestCase):

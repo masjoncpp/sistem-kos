@@ -147,8 +147,6 @@ def bayar_manual(
         return 409, {"detail": "Tagihan sudah lunas"}
     if tagihan.status == Tagihan.Status.MENUNGGU_VERIFIKASI:
         return 409, {"detail": "Tagihan sedang menunggu verifikasi"}
-    if tagihan.status == Tagihan.Status.MENUNGGU_VERIFIKASI:
-        return 409, {"detail": "Tagihan sedang menunggu verifikasi"}
     transaksi = pembayaran_manual.ajukan_bayar_manual(
         tagihan, metode, bukti
     )

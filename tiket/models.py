@@ -1,9 +1,17 @@
 from datetime import timedelta
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied
 from django.db import models
 from django.utils import timezone
+
+
+TRANSISI_STATUS_DIIZINKAN = {
+    "Open": ("In Progress", "Closed"),
+    "In Progress": ("Closed",),
+    "Closed": (),
+}
 
 
 class SLATiket(models.Model):
@@ -92,6 +100,12 @@ class TiketKomplain(models.Model):
             return None
         return self.created_at + timedelta(hours=self.sla_respons_jam)
 
+    @property
+    def melewati_sla(self):
+        if self.status == self.Status.CLOSED or not self.sla_deadline:
+            return False
+        return timezone.now() > self.sla_deadline
+
     def save(self, *args, **kwargs):
         if not self.sla_deadline:
             sla = SLATiket.objects.filter(
@@ -118,6 +132,24 @@ class TiketKomplain(models.Model):
         if not self.nomor:
             self.nomor = f"TKT-{self.pk:04d}"
             super().save(update_fields=["nomor"])
+
+
+def beritahu_pengelola_tiket_baru(tiket):
+    from tagihan.models import Notifikasi
+
+    pengguna_model = get_user_model()
+    for pengelola in pengguna_model.objects.filter(
+        role__in=("PEMILIK", "PENJAGA"), is_active=True
+    ):
+        Notifikasi.objects.create(
+            penerima=pengelola,
+            judul=f"Tiket baru {tiket.nomor}",
+            pesan=(
+                f"Tiket '{tiket.judul}' (prioritas {tiket.prioritas}) "
+                "menunggu penanganan."
+            ),
+            jenis=Notifikasi.Jenis.TIKET,
+        )
 
 
 class TindakLanjut(models.Model):

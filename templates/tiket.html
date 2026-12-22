@@ -65,6 +65,11 @@
         {% else %}
           <span class="text-xs font-ui font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-menunggu">Open</span>
         {% endif %}
+        {% if tiket.melewati_sla %}
+          <span class="inline-flex items-center gap-1 text-xs font-ui font-semibold px-2.5 py-1 rounded-full bg-red-50 text-terlambat">
+            <i data-lucide="triangle-alert" class="w-3.5 h-3.5"></i> Lewat SLA
+          </span>
+        {% endif %}
       </div>
     </div>
     <p class="text-sm text-ink mt-2">{{ tiket.deskripsi }}</p>
@@ -90,25 +95,32 @@
     {% endif %}
 
     {% if is_pengelola_user %}
-    <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-1 lg:grid-cols-2 gap-3">
-      <form method="post" action="{% url 'ubah_status_tiket_web' tiket.id %}" class="flex items-center gap-2">
-        {% csrf_token %}
-        <select name="status" class="border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-xs">
-          <option value="Open" {% if tiket.status == "Open" %}selected{% endif %}>Open</option>
-          <option value="In Progress" {% if tiket.status == "In Progress" %}selected{% endif %}>In Progress</option>
-          <option value="Closed" {% if tiket.status == "Closed" %}selected{% endif %}>Closed</option>
-        </select>
-        <button type="submit" class="inline-flex items-center gap-1 font-ui text-xs font-semibold bg-primary hover:bg-primary-dark text-white px-3 py-1.5 rounded-lg">
-          <i data-lucide="check" class="w-3.5 h-3.5"></i> Simpan Status
-        </button>
-      </form>
-      <form method="post" action="{% url 'tambah_tindak_lanjut_web' tiket.id %}" class="flex items-center gap-2">
-        {% csrf_token %}
-        <input type="text" name="pesan" required placeholder="Tulis catatan tindak lanjut..." class="flex-1 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs">
-        <button type="submit" class="inline-flex items-center gap-1 font-ui text-xs font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-ink px-3 py-1.5 rounded-lg shrink-0">
-          <i data-lucide="wrench" class="w-3.5 h-3.5"></i> Tambah Tindak Lanjut
-        </button>
-      </form>
+    <div class="mt-4 pt-3 border-t border-slate-100">
+      {% if tiket.status == "Closed" %}
+      <p class="text-xs text-muted">Tiket sudah Closed (final) dan tidak dapat diubah atau ditambah tindak lanjut.</p>
+      {% else %}
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <form method="post" action="{% url 'ubah_status_tiket_web' tiket.id %}" class="flex items-center gap-2">
+          {% csrf_token %}
+          <select name="status" class="border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-xs">
+            {% if tiket.status == "Open" %}
+            <option value="In Progress">In Progress</option>
+            {% endif %}
+            <option value="Closed">Closed</option>
+          </select>
+          <button type="submit" class="inline-flex items-center gap-1 font-ui text-xs font-semibold bg-primary hover:bg-primary-dark text-white px-3 py-1.5 rounded-lg">
+            <i data-lucide="check" class="w-3.5 h-3.5"></i> Simpan Status
+          </button>
+        </form>
+        <form method="post" action="{% url 'tambah_tindak_lanjut_web' tiket.id %}" class="flex items-center gap-2">
+          {% csrf_token %}
+          <input type="text" name="pesan" required placeholder="Tulis catatan tindak lanjut..." class="flex-1 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs">
+          <button type="submit" class="inline-flex items-center gap-1 font-ui text-xs font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-ink px-3 py-1.5 rounded-lg shrink-0">
+            <i data-lucide="wrench" class="w-3.5 h-3.5"></i> Tambah Tindak Lanjut
+          </button>
+        </form>
+      </div>
+      {% endif %}
     </div>
     {% endif %}
   </article>

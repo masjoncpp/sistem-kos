@@ -8,7 +8,12 @@ from django.views.decorators.http import require_POST
 
 from accounts.permissions import hunian_aktif, is_pengelola
 from tagihan.models import Notifikasi
-from tiket.models import TiketKomplain, TindakLanjut
+from tiket.models import (
+    TRANSISI_STATUS_DIIZINKAN,
+    TiketKomplain,
+    TindakLanjut,
+    beritahu_pengelola_tiket_baru,
+)
 
 
 @login_required
@@ -70,6 +75,7 @@ def buat_tiket_web(request):
         deskripsi=deskripsi,
         prioritas=prioritas,
     )
+    beritahu_pengelola_tiket_baru(tiket)
     messages.success(
         request,
         f"Tiket {tiket.nomor} ({tiket.prioritas}) berhasil dibuat dengan "
@@ -89,6 +95,12 @@ def ubah_status_tiket_web(request, tiket_id):
     status_baru = request.POST.get("status", "").strip()
     if status_baru not in ("Open", "In Progress", "Closed"):
         messages.error(request, "Status tiket tidak dikenal.")
+        return redirect("tiket_page")
+    if status_baru not in TRANSISI_STATUS_DIIZINKAN.get(tiket.status, ()):
+        messages.error(
+            request,
+            f"Transisi status dari {tiket.status} ke {status_baru} tidak diizinkan.",
+        )
         return redirect("tiket_page")
 
     tiket.status = status_baru
@@ -116,6 +128,12 @@ def tambah_tindak_lanjut_web(request, tiket_id):
         return render(request, "403.html", status=403)
 
     tiket = get_object_or_404(TiketKomplain, pk=tiket_id)
+    if tiket.status == TiketKomplain.Status.CLOSED:
+        messages.error(
+            request,
+            "Tiket sudah Closed dan tidak dapat ditambah tindak lanjut.",
+        )
+        return redirect("tiket_page")
     pesan = request.POST.get("pesan", "").strip()
     if not pesan:
         messages.error(request, "Catatan tindak lanjut wajib diisi.")

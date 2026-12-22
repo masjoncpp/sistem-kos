@@ -20,7 +20,12 @@ from accounts.permissions import (
     require_pengelola,
 )
 from tagihan.models import Notifikasi
-from tiket.models import TiketKomplain, TindakLanjut
+from tiket.models import (
+    TRANSISI_STATUS_DIIZINKAN,
+    TiketKomplain,
+    TindakLanjut,
+    beritahu_pengelola_tiket_baru,
+)
 
 router = Router(tags=["Tiket"])
 
@@ -100,6 +105,7 @@ def buat_tiket(request, payload: TiketIn):
         deskripsi=payload.deskripsi,
         prioritas=payload.prioritas,
     )
+    beritahu_pengelola_tiket_baru(tiket)
     return 201, tiket_to_dict(tiket)
 
 
@@ -136,6 +142,13 @@ def ubah_status_tiket(
     tiket = get_object_or_404(TiketKomplain, pk=tiket_id)
     if payload.status not in ("Open", "In Progress", "Closed"):
         return 409, {"detail": "Status tidak dikenal"}
+    if payload.status not in TRANSISI_STATUS_DIIZINKAN.get(tiket.status, ()):
+        return 409, {
+            "detail": (
+                f"Transisi status dari {tiket.status} ke {payload.status} "
+                "tidak diizinkan."
+            )
+        }
     tiket.status = payload.status
     tiket.ditutup_pada = (
         timezone.now() if payload.status == "Closed" else None
@@ -153,13 +166,17 @@ def ubah_status_tiket(
 @router.post(
     "/{tiket_id}/tindak-lanjut",
     auth=jwt_auth,
-    response={201: TindakLanjutOut},
+    response={201: TindakLanjutOut, 409: dict},
 )
 def tambah_tindak_lanjut(
     request, tiket_id: int, payload: TindakLanjutIn
 ):
     require_pengelola(request.auth)
     tiket = get_object_or_404(TiketKomplain, pk=tiket_id)
+    if tiket.status == TiketKomplain.Status.CLOSED:
+        return 409, {
+            "detail": "Tiket sudah Closed dan tidak dapat ditambah tindak lanjut."
+        }
     lanjut = TindakLanjut.objects.create(
         tiket=tiket, penulis=request.auth, pesan=payload.pesan
     )
