@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from django.conf import settings
+from django.core.exceptions import PermissionDenied
 from django.db import models
 from django.utils import timezone
 
@@ -84,6 +85,12 @@ class TiketKomplain(models.Model):
 
     def __str__(self):
         return f"{self.nomor} {self.judul} ({self.status})"
+
+    @property
+    def batas_respons(self):
+        if not self.created_at:
+            return None
+        return self.created_at + timedelta(hours=self.sla_respons_jam)
 
     def save(self, *args, **kwargs):
         if not self.sla_deadline:
@@ -174,6 +181,11 @@ class LogInsidenKehilangan(models.Model):
     def __str__(self):
         return f"Insiden {self.judul} di Kamar {self.kamar.nomor}"
 
+    def delete(self, *args, **kwargs):
+        raise PermissionDenied(
+            "Log insiden hanya boleh ditambah, tidak boleh dihapus (BR-05)."
+        )
+
 
 class CatatanLogInsiden(models.Model):
     """Catatan tambahan pada satu log insiden."""
@@ -197,6 +209,11 @@ class CatatanLogInsiden(models.Model):
     def __str__(self):
         return f"Catatan {self.log_id} oleh {self.penulis.username}"
 
+    def delete(self, *args, **kwargs):
+        raise PermissionDenied(
+            "Log insiden hanya boleh ditambah, tidak boleh dihapus (BR-05)."
+        )
+
 
 class DetailBarangHilang(models.Model):
     """Rincian barang hilang pada satu log insiden."""
@@ -212,3 +229,8 @@ class DetailBarangHilang(models.Model):
 
     def __str__(self):
         return f"{self.nama_barang} pada log {self.log_id}"
+
+    def delete(self, *args, **kwargs):
+        raise PermissionDenied(
+            "Log insiden hanya boleh ditambah, tidak boleh dihapus (BR-05)."
+        )

@@ -19,6 +19,7 @@ from accounts.permissions import (
     is_pengelola,
     require_pengelola,
 )
+from tagihan.models import Notifikasi
 from tiket.models import TiketKomplain, TindakLanjut
 
 router = Router(tags=["Tiket"])
@@ -39,6 +40,8 @@ class TiketOut(Schema):
     deskripsi: str
     prioritas: str
     status: str
+    sla_respons_jam: int
+    sla_selesai_jam: int
     sla_deadline: str | None = None
     created_at: str
 
@@ -69,6 +72,8 @@ def tiket_to_dict(tiket):
         "deskripsi": tiket.deskripsi,
         "prioritas": tiket.prioritas,
         "status": tiket.status,
+        "sla_respons_jam": tiket.sla_respons_jam,
+        "sla_selesai_jam": tiket.sla_selesai_jam,
         "sla_deadline": (
             tiket.sla_deadline.isoformat()
             if tiket.sla_deadline
@@ -132,9 +137,16 @@ def ubah_status_tiket(
     if payload.status not in ("Open", "In Progress", "Closed"):
         return 409, {"detail": "Status tidak dikenal"}
     tiket.status = payload.status
-    if payload.status == "Closed":
-        tiket.ditutup_pada = timezone.now()
+    tiket.ditutup_pada = (
+        timezone.now() if payload.status == "Closed" else None
+    )
     tiket.save(update_fields=["status", "ditutup_pada"])
+    Notifikasi.objects.create(
+        penerima=tiket.penghuni,
+        judul=f"Status tiket {tiket.nomor} menjadi {tiket.status}",
+        pesan=f"Tiket '{tiket.judul}' kini berstatus {tiket.status}.",
+        jenis=Notifikasi.Jenis.TIKET,
+    )
     return 200, tiket_to_dict(tiket)
 
 
@@ -150,6 +162,12 @@ def tambah_tindak_lanjut(
     tiket = get_object_or_404(TiketKomplain, pk=tiket_id)
     lanjut = TindakLanjut.objects.create(
         tiket=tiket, penulis=request.auth, pesan=payload.pesan
+    )
+    Notifikasi.objects.create(
+        penerima=tiket.penghuni,
+        judul=f"Tindak lanjut tiket {tiket.nomor}",
+        pesan=lanjut.pesan,
+        jenis=Notifikasi.Jenis.TIKET,
     )
     return 201, {
         "id": lanjut.id,
