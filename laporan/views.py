@@ -8,6 +8,7 @@ grafik dashboard, sedangkan PDF dan CSV memakai data rekap yang sama.
 import csv
 import json
 import re
+from datetime import datetime
 
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Exists, OuterRef, Sum
@@ -128,19 +129,36 @@ def _data_rekap(periode=None):
     )
     tagihan_total = sum(tagihan_per_status.values())
 
+    tiket_qs = TiketKomplain.objects.all()
+    if periode_bersih:
+        tahun, bulan = map(int, periode_bersih.split("-"))
+        zona = timezone.get_current_timezone()
+        awal_bulan = timezone.make_aware(
+            datetime(tahun, bulan, 1, 0, 0, 0), zona
+        )
+        if bulan == 12:
+            akhir_bulan = timezone.make_aware(
+                datetime(tahun + 1, 1, 1, 0, 0, 0), zona
+            )
+        else:
+            akhir_bulan = timezone.make_aware(
+                datetime(tahun, bulan + 1, 1, 0, 0, 0), zona
+            )
+        tiket_qs = tiket_qs.filter(
+            created_at__gte=awal_bulan, created_at__lt=akhir_bulan
+        )
+
     tiket_per_status = {
         TiketKomplain.Status.OPEN: 0,
         TiketKomplain.Status.IN_PROGRESS: 0,
         TiketKomplain.Status.CLOSED: 0,
     }
-    for row in TiketKomplain.objects.values("status").annotate(
-        jumlah=Count("id")
-    ):
+    for row in tiket_qs.values("status").annotate(jumlah=Count("id")):
         tiket_per_status[row["status"]] = row["jumlah"]
 
     tiket_total = sum(tiket_per_status.values())
     tiket_lewat_sla = (
-        TiketKomplain.objects.exclude(status=TiketKomplain.Status.CLOSED)
+        tiket_qs.exclude(status=TiketKomplain.Status.CLOSED)
         .filter(sla_deadline__isnull=False, sla_deadline__lt=sekarang)
         .count()
     )
@@ -148,8 +166,7 @@ def _data_rekap(periode=None):
     pemasukan_bulanan = [
         {"periode": row["periode"], "total": row["total"]}
         for row in (
-            Tagihan.objects.filter(status=Tagihan.Status.LUNAS)
-            .values("periode")
+            tagihan_lunas_qs.values("periode")
             .annotate(total=Sum("jumlah"))
             .order_by("periode")
         )
@@ -245,9 +262,6 @@ def rekap_bulanan(request):
     if periode_raw is None:
         periode_terpilih = periode_aktif
         periode_filter = periode_aktif
-    elif periode_raw.strip().lower() == "semua":
-        periode_terpilih = "semua"
-        periode_filter = None
     else:
         periode_valid = _validasi_periode(periode_raw)
         if periode_valid:
@@ -258,8 +272,8 @@ def rekap_bulanan(request):
                     set(daftar_periode) | {periode_valid}, reverse=True
                 )
         else:
-            periode_terpilih = periode_aktif
-            periode_filter = periode_aktif
+            periode_terpilih = "semua"
+            periode_filter = None
 
     data = _data_rekap(periode=periode_filter)
     tagihan_periode = Tagihan.objects.select_related(

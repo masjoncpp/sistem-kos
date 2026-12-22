@@ -1,7 +1,7 @@
 """Test rekap bulanan, dashboard final pemilik, PDF, CSV, dan JSON."""
 
 import json
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from django.test import TestCase
 from django.utils import timezone
@@ -107,7 +107,7 @@ class LaporanTest(TestCase):
         self.assertContains(response_pemilik, "Rekap Bulanan")
 
     def _siapkan_skenario_rekap_lengkap(self):
-        """Siapkan 4 kamar (50% terisi), 6 tagihan di 2026-11, dan 4 tiket."""
+        """Siapkan 4 kamar (50% terisi), tagihan 2026-10 & 2026-11, dan tiket lintas bulan."""
         kamar_02 = buat_kamar("02", status="Terisi")
         buat_kamar("03", status="Kosong")
         kamar_04 = buat_kamar("04", status="Kosong")
@@ -171,15 +171,23 @@ class LaporanTest(TestCase):
             status=TransaksiPembayaran.Status.LUNAS,
         )
 
-        # Tiket: 2 Open (1 lewat SLA), 1 In Progress (lewat SLA), 1 Closed (deadline lewat, bukan lewat SLA)
+        # Tiket periode 2026-11:
+        # 2 Open (1 lewat SLA), 1 In Progress (lewat SLA), 1 Closed (deadline lewat, bukan lewat SLA)
+        zona = timezone.get_current_timezone()
         sekarang = timezone.now()
-        TiketKomplain.objects.create(
+        waktu_nov = timezone.make_aware(datetime(2026, 11, 15, 10, 0), zona)
+        waktu_okt = timezone.make_aware(datetime(2026, 10, 10, 9, 0), zona)
+
+        tiket_nov_open = TiketKomplain.objects.create(
             penghuni=self.budi,
             kamar=self.kamar,
             judul="Lampu redup",
             deskripsi="Lampu kamar berkedip.",
             prioritas="Rendah",
             status="Open",
+        )
+        TiketKomplain.objects.filter(pk=tiket_nov_open.pk).update(
+            created_at=waktu_nov
         )
         tiket_open_telat = TiketKomplain.objects.create(
             penghuni=self.budi,
@@ -190,7 +198,8 @@ class LaporanTest(TestCase):
             status="Open",
         )
         TiketKomplain.objects.filter(pk=tiket_open_telat.pk).update(
-            sla_deadline=sekarang - timedelta(hours=3)
+            created_at=waktu_nov,
+            sla_deadline=sekarang - timedelta(hours=3),
         )
         tiket_prog_telat = TiketKomplain.objects.create(
             penghuni=andi,
@@ -201,7 +210,8 @@ class LaporanTest(TestCase):
             status="In Progress",
         )
         TiketKomplain.objects.filter(pk=tiket_prog_telat.pk).update(
-            sla_deadline=sekarang - timedelta(hours=1)
+            created_at=waktu_nov,
+            sla_deadline=sekarang - timedelta(hours=1),
         )
         tiket_closed = TiketKomplain.objects.create(
             penghuni=andi,
@@ -213,7 +223,29 @@ class LaporanTest(TestCase):
             ditutup_pada=sekarang,
         )
         TiketKomplain.objects.filter(pk=tiket_closed.pk).update(
-            sla_deadline=sekarang - timedelta(hours=5)
+            created_at=waktu_nov,
+            sla_deadline=sekarang - timedelta(hours=5),
+        )
+
+        # Tiket di luar 2026-11 (2026-10, Open & Lewat SLA) yang tidak boleh ikut hitungan 2026-11
+        tiket_okt = TiketKomplain.objects.create(
+            penghuni=self.budi,
+            kamar=self.kamar,
+            judul="Stop kontak longgar",
+            deskripsi="Stop kontak di sebelah meja longgar.",
+            prioritas="Tinggi",
+            status="Open",
+        )
+        TiketKomplain.objects.filter(pk=tiket_okt.pk).update(
+            created_at=waktu_okt,
+            sla_deadline=sekarang - timedelta(hours=4),
+        )
+
+    def _decode_pdf(self, response):
+        return (
+            response.content.decode("latin-1")
+            .replace(r"\(", "(")
+            .replace(r"\)", ")")
         )
 
     def test_rekap_bulanan_angka_dan_filter_periode(self):
@@ -240,10 +272,15 @@ class LaporanTest(TestCase):
         self.assertEqual(data["kamar_kosong"], 2)
         self.assertEqual(data["okupansi_persen"], 50.0)
         self.assertEqual(data["kosong_persen"], 50.0)
+        # Hanya tiket periode 2026-11 (tiket 2026-10 tidak ikut dihitung)
         self.assertEqual(data["tiket_per_status"]["Open"], 2)
         self.assertEqual(data["tiket_per_status"]["In Progress"], 1)
         self.assertEqual(data["tiket_per_status"]["Closed"], 1)
         self.assertEqual(data["tiket_lewat_sla"], 2)
+        self.assertEqual(
+            data["pemasukan_bulanan"],
+            [{"periode": "2026-11", "total": 1650000}],
+        )
 
         resp_html = self.client.get("/laporan/rekap/?periode=2026-11")
         self.assertEqual(resp_html.status_code, 200)
@@ -251,8 +288,40 @@ class LaporanTest(TestCase):
         self.assertContains(resp_html, "Rp1.100.000")
         self.assertContains(resp_html, "Rp550.000")
         self.assertContains(resp_html, "50%")
+        self.assertContains(resp_html, "Ringkasan Tiket Aduan (2026-11)")
         self.assertContains(resp_html, "Lewat SLA")
         self.assertContains(resp_html, "/laporan/rekap.pdf?periode=2026-11")
+
+    def test_rekap_tiket_diluar_periode_tidak_dihitung(self):
+        self._siapkan_skenario_rekap_lengkap()
+        self.client.force_login(self.pemilik)
+
+        # Periode 2026-10 hanya berisi 1 tiket Open yang lewat SLA
+        resp_okt = self.client.get("/api/laporan/rekap/?periode=2026-10")
+        self.assertEqual(resp_okt.status_code, 200)
+        data_okt = resp_okt.json()
+        self.assertEqual(data_okt["tiket_per_status"]["Open"], 1)
+        self.assertEqual(data_okt["tiket_per_status"]["In Progress"], 0)
+        self.assertEqual(data_okt["tiket_per_status"]["Closed"], 0)
+        self.assertEqual(data_okt["tiket_lewat_sla"], 1)
+
+        # Periode tanpa tiket (2026-12) tidak boleh tercemar tiket 2026-10 / 2026-11
+        resp_des = self.client.get("/api/laporan/rekap/?periode=2026-12")
+        self.assertEqual(resp_des.status_code, 200)
+        data_des = resp_des.json()
+        self.assertEqual(data_des["tiket_per_status"]["Open"], 0)
+        self.assertEqual(data_des["tiket_per_status"]["In Progress"], 0)
+        self.assertEqual(data_des["tiket_per_status"]["Closed"], 0)
+        self.assertEqual(data_des["tiket_lewat_sla"], 0)
+
+        # Semua Periode menghitung seluruh 5 tiket (3 Open, 1 In Progress, 1 Closed, 3 Lewat SLA)
+        resp_semua = self.client.get("/api/laporan/rekap/?periode=semua")
+        self.assertEqual(resp_semua.status_code, 200)
+        data_semua = resp_semua.json()
+        self.assertEqual(data_semua["tiket_per_status"]["Open"], 3)
+        self.assertEqual(data_semua["tiket_per_status"]["In Progress"], 1)
+        self.assertEqual(data_semua["tiket_per_status"]["Closed"], 1)
+        self.assertEqual(data_semua["tiket_lewat_sla"], 3)
 
     def test_rekap_pdf_isi_sinkron_dengan_halaman_rekap(self):
         self._siapkan_skenario_rekap_lengkap()
@@ -266,11 +335,7 @@ class LaporanTest(TestCase):
         )
         self.assertTrue(resp_pdf.content.startswith(b"%PDF"))
 
-        isi_pdf = (
-            resp_pdf.content.decode("latin-1")
-            .replace(r"\(", "(")
-            .replace(r"\)", ")")
-        )
+        isi_pdf = self._decode_pdf(resp_pdf)
         for teks in [
             "Periode: 2026-11",
             "Total Pemasukan Lunas: Rp1.650.000",
@@ -282,12 +347,70 @@ class LaporanTest(TestCase):
             "Terlambat: 1",
             "Kamar Terisi: 2 kamar (50%)",
             "Kamar Kosong: 2 kamar (50%)",
+            "Ringkasan Tiket Aduan (2026-11)",
             "Open: 2",
             "In Progress: 1",
             "Closed: 1",
             "Lewat SLA: 2",
+            "2026-11: Rp1.650.000",
         ]:
             self.assertIn(teks, isi_pdf)
+        self.assertNotIn("2026-10: Rp550.000", isi_pdf)
+
+    def test_rekap_pdf_satu_periode_dan_semua_periode(self):
+        self._siapkan_skenario_rekap_lengkap()
+        self.client.force_login(self.pemilik)
+
+        # PDF satu periode hanya memuat bulan yang dipilih
+        resp_satu = self.client.get("/laporan/rekap.pdf?periode=2026-10")
+        self.assertEqual(resp_satu.status_code, 200)
+        self.assertEqual(resp_satu["Content-Type"], "application/pdf")
+        isi_satu = self._decode_pdf(resp_satu)
+        self.assertIn("Periode: 2026-10", isi_satu)
+        self.assertIn("2026-10: Rp550.000", isi_satu)
+        self.assertNotIn("2026-11: Rp1.650.000", isi_satu)
+
+        # PDF semua periode (baik tanpa parameter maupun ?periode=semua) memuat semua bulan
+        for url in ("/laporan/rekap.pdf", "/laporan/rekap.pdf?periode=semua"):
+            resp_semua = self.client.get(url)
+            self.assertEqual(resp_semua.status_code, 200)
+            self.assertEqual(resp_semua["Content-Type"], "application/pdf")
+            isi_semua = self._decode_pdf(resp_semua)
+            self.assertIn("Periode: Semua Periode", isi_semua)
+            self.assertIn("Total Pemasukan Lunas: Rp2.200.000", isi_semua)
+            self.assertIn("2026-10: Rp550.000", isi_semua)
+            self.assertIn("2026-11: Rp1.650.000", isi_semua)
+            self.assertIn("Open: 3", isi_semua)
+            self.assertIn("Lewat SLA: 3", isi_semua)
+
+    def test_periode_tidak_valid_fallback_semua_periode(self):
+        self._siapkan_skenario_rekap_lengkap()
+        self.client.force_login(self.pemilik)
+
+        resp_web = self.client.get("/laporan/rekap/?periode=abc")
+        self.assertEqual(resp_web.status_code, 200)
+        self.assertEqual(resp_web.context["periode_terpilih"], "semua")
+        self.assertEqual(
+            resp_web.context["rekap"]["periode_label"], "Semua Periode"
+        )
+        self.assertEqual(resp_web.context["rekap"]["pemasukan"], 2200000)
+        self.assertContains(resp_web, "Semua Periode")
+        self.assertContains(resp_web, "Rp2.200.000")
+        self.assertContains(resp_web, "/laporan/rekap.pdf?periode=semua")
+
+        resp_pdf = self.client.get("/laporan/rekap.pdf?periode=abc")
+        self.assertEqual(resp_pdf.status_code, 200)
+        self.assertEqual(resp_pdf["Content-Type"], "application/pdf")
+        isi_pdf = self._decode_pdf(resp_pdf)
+        self.assertIn("Periode: Semua Periode", isi_pdf)
+        self.assertIn("Total Pemasukan Lunas: Rp2.200.000", isi_pdf)
+        self.assertIn("2026-10: Rp550.000", isi_pdf)
+        self.assertIn("2026-11: Rp1.650.000", isi_pdf)
+
+        resp_json = self.client.get("/api/laporan/rekap/?periode=abc")
+        self.assertEqual(resp_json.status_code, 200)
+        self.assertEqual(resp_json.json()["periode_label"], "Semua Periode")
+        self.assertEqual(resp_json.json()["pemasukan"], 2200000)
 
     def test_dashboard_final_memuat_kpi_grafik_dan_daftar_terbaru(self):
         periode_ini = timezone.localdate().strftime("%Y-%m")
@@ -323,9 +446,17 @@ class LaporanTest(TestCase):
         self.assertEqual(
             response.context["rekap"]["pemasukan_bulan_berjalan"], 550000
         )
+        # Grafik pemasukan di dashboard tetap memuat semua bulan
+        grafik_pemasukan = json.loads(response.context["grafik_pemasukan"])
+        periode_grafik = [row["periode"] for row in grafik_pemasukan]
+        self.assertIn("2026-11", periode_grafik)
+        self.assertIn(periode_ini, periode_grafik)
+
         okupansi_json = json.loads(response.context["grafik_okupansi"])
         self.assertEqual(okupansi_json, {"terisi": 1, "kosong": 1})
         self.assertContains(response, "Pemasukan Bulan Ini")
+        self.assertContains(response, "Tagihan Belum Lunas")
+        self.assertNotContains(response, "Tagihan Menunggu")
         self.assertContains(response, "grafik-pemasukan")
         self.assertContains(response, "grafik-okupansi")
         self.assertContains(response, "Tagihan Terbaru")

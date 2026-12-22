@@ -129,7 +129,9 @@ def buat_pdf_rekap(data):
         y -= 0.6 * cm
 
     # 4. Ringkasan Tiket Aduan
-    y = _tulis_judul_bagian(halaman, y, tinggi, "Ringkasan Tiket Aduan")
+    y = _tulis_judul_bagian(
+        halaman, y, tinggi, f"Ringkasan Tiket Aduan ({periode_label})"
+    )
     tiket_status = data["tiket_per_status"]
     baris_tiket = [
         f"Open: {tiket_status.get('Open', 0)}",

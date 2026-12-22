@@ -53,7 +53,7 @@ Daftar ikon terverifikasi (`lucide@1.94.0`):
 | Dipakai untuk | Nama ikon (`data-lucide`) |
 | --- | --- |
 | Navigasi Katalog Kamar, empty state katalog | `home` |
-| Navigasi Tagihan, KPI Tagihan Menunggu, empty state tagihan | `receipt` |
+| Navigasi Tagihan, KPI Tagihan Belum Lunas, empty state tagihan | `receipt` |
 | Navigasi Tiket Aduan, KPI Tiket Open, empty state tiket | `ticket` |
 | Gambar pengganti foto kamar, KPI Kamar Terisi | `bed-double` |
 | Tombol Ajukan Survei | `calendar-check` |
@@ -102,4 +102,4 @@ Judul kolom memakai Plus Jakarta Sans tebal ukuran kecil warna teks sekunder. Ba
 
 ### Dashboard pemilik
 
-Empat kartu KPI di baris atas (pemasukan bulan berjalan, tagihan menunggu, kamar terisi, dan tiket open), dua grafik berdampingan di bawahnya (grafik garis pemasukan per bulan warna teal primer dan grafik donat okupansi kamar warna teal primer serta amber), lalu daftar tagihan terbaru, tiket terbaru, pembayaran terbaru, dan notifikasi terbaru. Di layar ponsel (lebar 390px), sidebar berubah menjadi bar atas responsif dengan menu lipat dan baris tabel berubah menjadi kartu ringkas agar bebas scroll horizontal.
+Empat kartu KPI di baris atas (pemasukan bulan berjalan, tagihan belum lunas, kamar terisi, dan tiket open), dua grafik berdampingan di bawahnya (grafik garis pemasukan per bulan warna teal primer dan grafik donat okupansi kamar warna teal primer serta amber), lalu daftar tagihan terbaru, tiket terbaru, pembayaran terbaru, dan notifikasi terbaru. Di layar ponsel (lebar 390px), sidebar berubah menjadi bar atas responsif dengan menu lipat dan baris tabel berubah menjadi kartu ringkas agar bebas scroll horizontal.
