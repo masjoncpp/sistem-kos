@@ -71,6 +71,7 @@ Daftar ikon terverifikasi (`lucide@1.94.0`):
 | Tombol Unggah bukti transfer | `upload` |
 | Tombol Buat Tiket | `plus` |
 | Tombol Filter katalog | `search` |
+| Notifikasi tagihan dan pembayaran | `bell` |
 
 ## Komponen
 

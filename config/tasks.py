@@ -15,9 +15,9 @@ from tagihan.services import (
 
 
 @shared_task
-def buat_tagihan_bulanan():
+def buat_tagihan_bulanan(hanya_h_min_7=False):
     """Buat tagihan periode berikut untuk semua hunian aktif."""
-    return buat_tagihan_periode_berikut()
+    return buat_tagihan_periode_berikut(hanya_h_min_7=hanya_h_min_7)
 
 
 @shared_task

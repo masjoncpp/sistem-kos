@@ -15,16 +15,19 @@ from kamar.models import Hunian
 from tagihan.models import JadwalPengingat, Notifikasi, Tagihan
 
 
-def _periode_berikut():
-    today = timezone.now().date()
+def _periode_berikut(hari_ini=None):
+    today = hari_ini or timezone.now().date()
     if today.month == 12:
         return date(today.year + 1, 1, 1)
     return date(today.year, today.month + 1, 1)
 
 
-def buat_tagihan_periode_berikut():
+def buat_tagihan_periode_berikut(hari_ini=None, hanya_h_min_7=False):
     """Buat tagihan periode berikut untuk semua hunian aktif."""
-    awal = _periode_berikut()
+    today = hari_ini or timezone.now().date()
+    awal = _periode_berikut(today)
+    if hanya_h_min_7 and (awal - today).days != 7:
+        return 0
     periode = awal.strftime("%Y-%m")
     dibuat = 0
     with transaction.atomic():

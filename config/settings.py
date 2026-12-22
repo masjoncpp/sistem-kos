@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 
+from celery.schedules import crontab
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -127,6 +128,21 @@ CELERY_RESULT_BACKEND = os.getenv(
     "CELERY_RESULT_BACKEND", "redis://redis:6379/0"
 )
 CELERY_TIMEZONE = "Asia/Jakarta"
+CELERY_BEAT_SCHEDULE = {
+    "buat-tagihan-h-min-7": {
+        "task": "config.tasks.buat_tagihan_bulanan",
+        "schedule": crontab(hour=7, minute=0),
+        "kwargs": {"hanya_h_min_7": True},
+    },
+    "kirim-pengingat-jatuh-tempo": {
+        "task": "config.tasks.kirim_pengingat",
+        "schedule": crontab(minute=0),
+    },
+    "tandai-tagihan-terlambat": {
+        "task": "config.tasks.tandai_terlambat",
+        "schedule": crontab(hour=0, minute=5),
+    },
+}
 
 # Login halaman web memakai session auth Django.
 LOGIN_URL = "login"

@@ -8,3 +8,4 @@ django-redis>=5.4,<7
 Pillow>=10,<12
 reportlab>=4,<5
 celery>=5.4,<6
+packaging>=24,<26

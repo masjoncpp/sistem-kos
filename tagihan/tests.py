@@ -1,9 +1,12 @@
 """Test tagihan, pembayaran manual, dan webhook simulator."""
 
 import json
+from datetime import date, timedelta
 
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
 from django.test import TestCase
+from django.utils import timezone
 
 from accounts.test_helpers import (
     buat_hunian,
@@ -12,8 +15,13 @@ from accounts.test_helpers import (
     buat_tagihan,
     header_token,
 )
-from tagihan import simulator_gateway
-from tagihan.models import Tagihan, TransaksiPembayaran
+from tagihan import services, simulator_gateway
+from tagihan.models import (
+    JadwalPengingat,
+    Notifikasi,
+    Tagihan,
+    TransaksiPembayaran,
+)
 
 BUKTI_GIF = (
     b"GIF89a\x01\x00\x01\x00\x80\x00\x00\x00\x00\x00"
@@ -244,3 +252,145 @@ class SimulatorWebhookTest(TestCase):
         self.assertEqual(transaksi.status, "Gagal")
         self.tagihan.refresh_from_db()
         self.assertEqual(self.tagihan.status, "Menunggu")
+
+
+class LayananTagihanDanAlurWebTest(TestCase):
+    def setUp(self):
+        self.kamar = buat_kamar("01", status="Terisi")
+        self.budi = buat_pengguna("budi", "budi123", "PENGHUNI")
+        self.ani = buat_pengguna("ani", "ani123", "PENGHUNI")
+        self.pemilik = buat_pengguna("pemilik", "pemilik123", "PEMILIK")
+        self.penjaga = buat_pengguna("penjaga", "penjaga123", "PENJAGA")
+        buat_hunian(self.budi, self.kamar)
+        self.tagihan = buat_tagihan(self.budi, self.kamar, periode="2026-12")
+
+    def test_buat_tagihan_h_min_7_dan_4_pengingat_idempotent(self):
+        self.assertEqual(
+            services.buat_tagihan_periode_berikut(
+                hari_ini=date(2026, 12, 20), hanya_h_min_7=True
+            ),
+            0,
+        )
+        dibuat = services.buat_tagihan_periode_berikut(
+            hari_ini=date(2026, 12, 25), hanya_h_min_7=True
+        )
+        self.assertEqual(dibuat, 1)
+        tagihan_jan = Tagihan.objects.get(penghuni=self.budi, periode="2027-01")
+        self.assertEqual(tagihan_jan.jatuh_tempo, date(2027, 1, 1))
+        self.assertEqual(tagihan_jan.pengingat.count(), 4)
+        self.assertEqual(
+            services.buat_tagihan_periode_berikut(
+                hari_ini=date(2026, 12, 25), hanya_h_min_7=True
+            ),
+            0,
+        )
+        call_command("buat_tagihan")
+        self.assertEqual(
+            Tagihan.objects.filter(penghuni=self.budi).count(), 2
+        )
+
+    def test_kirim_pengingat_dan_tandai_terlambat(self):
+        services._buat_jadwal_pengingat(self.tagihan)
+        JadwalPengingat.objects.filter(
+            tagihan=self.tagihan, jenis=JadwalPengingat.Jenis.H_MIN_3
+        ).update(dijadwalkan_pada=timezone.now() - timedelta(hours=1))
+        terkirim = services.buat_pengingat_jatuh_tempo()
+        self.assertEqual(terkirim, 1)
+        self.assertTrue(
+            Notifikasi.objects.filter(
+                penerima=self.budi, jenis=Notifikasi.Jenis.TAGIHAN
+            ).exists()
+        )
+        Tagihan.objects.filter(pk=self.tagihan.pk).update(
+            jatuh_tempo=timezone.now().date() - timedelta(days=1)
+        )
+        self.assertEqual(services.tandai_tagihan_terlambat(), 1)
+        self.tagihan.refresh_from_db()
+        self.assertEqual(self.tagihan.status, Tagihan.Status.TERLAMBAT)
+
+    def test_bayar_bukan_penghuni_aktif_ditolak_403(self):
+        tagihan_ani = buat_tagihan(self.ani, self.kamar, periode="2026-10")
+        bukti = SimpleUploadedFile(
+            "bukti.gif", BUKTI_GIF, content_type="image/gif"
+        )
+        r_api = self.client.post(
+            f"/api/tagihan/{tagihan_ani.pk}/bayar-manual",
+            {"metode": "MANUAL_TRANSFER", "bukti": bukti},
+            **header_token(self.ani),
+        )
+        self.assertEqual(r_api.status_code, 403)
+        self.client.force_login(self.ani)
+        r_web = self.client.post(f"/tagihan/{tagihan_ani.pk}/simulator/")
+        self.assertEqual(r_web.status_code, 403)
+
+    def test_alur_web_bayar_manual_tolak_lalu_terima(self):
+        self.client.force_login(self.budi)
+        bukti1 = SimpleUploadedFile(
+            "buram.gif", BUKTI_GIF, content_type="image/gif"
+        )
+        r_upload = self.client.post(
+            f"/tagihan/{self.tagihan.pk}/bayar-manual/",
+            {"metode": "MANUAL_TRANSFER", "bukti": bukti1},
+        )
+        self.assertEqual(r_upload.status_code, 302)
+        self.tagihan.refresh_from_db()
+        self.assertEqual(self.tagihan.status, Tagihan.Status.MENUNGGU_VERIFIKASI)
+
+        tx1 = TransaksiPembayaran.objects.get(tagihan=self.tagihan)
+        self.client.force_login(self.penjaga)
+        r_tolak = self.client.post(
+            f"/tagihan/transaksi/{tx1.pk}/verifikasi/",
+            {"aksi": "tolak", "alasan": "Bukti buram"},
+        )
+        self.assertEqual(r_tolak.status_code, 302)
+        self.tagihan.refresh_from_db()
+        tx1.refresh_from_db()
+        self.assertEqual(tx1.status, TransaksiPembayaran.Status.DITOLAK)
+        self.assertEqual(self.tagihan.status, Tagihan.Status.MENUNGGU)
+
+        self.client.force_login(self.budi)
+        bukti2 = SimpleUploadedFile(
+            "valid.gif", BUKTI_GIF, content_type="image/gif"
+        )
+        self.client.post(
+            f"/tagihan/{self.tagihan.pk}/bayar-manual/",
+            {"metode": "MANUAL_QRIS", "bukti": bukti2},
+        )
+        tx2 = TransaksiPembayaran.objects.filter(
+            tagihan=self.tagihan, status=TransaksiPembayaran.Status.MENUNGGU_VERIFIKASI
+        ).first()
+        self.client.force_login(self.pemilik)
+        self.client.post(
+            f"/tagihan/transaksi/{tx2.pk}/verifikasi/",
+            {"aksi": "terima"},
+        )
+        self.tagihan.refresh_from_db()
+        self.assertEqual(self.tagihan.status, Tagihan.Status.LUNAS)
+        self.assertEqual(
+            Notifikasi.objects.filter(
+                penerima=self.budi, jenis=Notifikasi.Jenis.PEMBAYARAN
+            ).count(),
+            2,
+        )
+
+    def test_alur_web_simulator_gagal_lalu_berhasil(self):
+        self.client.force_login(self.budi)
+        r_mulai1 = self.client.post(f"/tagihan/{self.tagihan.pk}/simulator/")
+        self.assertEqual(r_mulai1.status_code, 302)
+        url1 = r_mulai1["Location"]
+        r_gagal = self.client.post(url1, {"hasil": "gagal"})
+        self.assertEqual(r_gagal.status_code, 200)
+        self.tagihan.refresh_from_db()
+        self.assertEqual(self.tagihan.status, Tagihan.Status.MENUNGGU)
+
+        r_mulai2 = self.client.post(f"/tagihan/{self.tagihan.pk}/simulator/")
+        url2 = r_mulai2["Location"]
+        r_sukses = self.client.post(url2, {"hasil": "berhasil"})
+        self.assertEqual(r_sukses.status_code, 200)
+        self.tagihan.refresh_from_db()
+        self.assertEqual(self.tagihan.status, Tagihan.Status.LUNAS)
+        self.assertTrue(
+            Notifikasi.objects.filter(
+                penerima=self.budi, jenis=Notifikasi.Jenis.PEMBAYARAN
+            ).exists()
+        )
