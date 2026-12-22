@@ -21,12 +21,29 @@ curl -X POST http://127.0.0.1:8000/api/auth/login \
 
 | Endpoint | Metode | Akses | Keterangan |
 | --- | --- | --- | --- |
-| /api/kamar/ | GET | Publik | Daftar kamar, cache 300 detik |
+| /api/kamar/ | GET | Publik | Daftar kamar, cache 300 detik. Query opsional: `status` (`Kosong`/`Terisi`), `fasilitas` (kata kunci, contoh `WiFi`), `harga_min`, `harga_maks` |
 | /api/kamar/{id} | GET | Publik | Detail kamar, cache 300 detik |
 | /api/kamar/booking | POST | JWT | Ajukan survei, kamar harus Kosong |
 | /api/kamar/booking | GET | JWT | Milik sendiri, pengelola melihat semua |
 | /api/kamar/booking/{id}/konfirmasi | PATCH | PEMILIK atau PENJAGA | Paling lambat 24 jam sejak dibuat |
 | /api/kamar/booking/{id}/tolak | PATCH | PEMILIK atau PENJAGA | Menolak booking yang masih Menunggu |
+
+Contoh filter katalog kamar.
+
+```bash
+curl "http://127.0.0.1:8000/api/kamar/?status=Kosong&fasilitas=WiFi&harga_min=0&harga_maks=550000"
+```
+
+Halaman web katalog dan booking survei (session auth + CSRF):
+
+| Route Web | Metode | Akses | Keterangan |
+| --- | --- | --- | --- |
+| `/` dan `/katalog/` | GET | Publik | Katalog kamar dengan filter `status`, `fasilitas`, `harga_min`, `harga_maks` |
+| `/kamar/{id}/` | GET | Publik | Detail kamar dan form Ajukan Survei |
+| `/kamar/{id}/booking/` | POST | Login web | Ajukan survei kamar kosong dari web |
+| `/booking/` | GET | Login web | Daftar booking milik sendiri, pengelola melihat semua |
+| `/booking/{id}/konfirmasi/` | POST | PEMILIK atau PENJAGA | Konfirmasi booking maksimal 24 jam sejak dibuat |
+| `/booking/{id}/tolak/` | POST | PEMILIK atau PENJAGA | Tolak booking yang masih Menunggu |
 
 ## Tagihan dan pembayaran
 

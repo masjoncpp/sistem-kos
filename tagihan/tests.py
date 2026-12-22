@@ -308,6 +308,18 @@ class LayananTagihanDanAlurWebTest(TestCase):
         self.tagihan.refresh_from_db()
         self.assertEqual(self.tagihan.status, Tagihan.Status.TERLAMBAT)
 
+        tagihan_lunas = buat_tagihan(
+            self.budi, self.kamar, periode="2026-11", status="Lunas"
+        )
+        services._buat_jadwal_pengingat(tagihan_lunas)
+        self.assertEqual(tagihan_lunas.pengingat.count(), 0)
+        JadwalPengingat.objects.create(
+            tagihan=tagihan_lunas,
+            jenis=JadwalPengingat.Jenis.H_MIN_1,
+            dijadwalkan_pada=timezone.now() - timedelta(hours=1),
+        )
+        self.assertEqual(services.buat_pengingat_jatuh_tempo(), 0)
+
     def test_bayar_bukan_penghuni_aktif_ditolak_403(self):
         tagihan_ani = buat_tagihan(self.ani, self.kamar, periode="2026-10")
         bukti = SimpleUploadedFile(
@@ -335,6 +347,14 @@ class LayananTagihanDanAlurWebTest(TestCase):
         self.assertEqual(r_upload.status_code, 302)
         self.tagihan.refresh_from_db()
         self.assertEqual(self.tagihan.status, Tagihan.Status.MENUNGGU_VERIFIKASI)
+
+        r_sim_409 = self.client.post(
+            "/api/tagihan/simulator/bayar",
+            json.dumps({"tagihan_id": self.tagihan.pk}),
+            content_type="application/json",
+            **header_token(self.budi),
+        )
+        self.assertEqual(r_sim_409.status_code, 409)
 
         tx1 = TransaksiPembayaran.objects.get(tagihan=self.tagihan)
         self.client.force_login(self.penjaga)
@@ -394,3 +414,11 @@ class LayananTagihanDanAlurWebTest(TestCase):
                 penerima=self.budi, jenis=Notifikasi.Jenis.PEMBAYARAN
             ).exists()
         )
+
+    def test_celery_beat_tasks_terdaftar_di_registry(self):
+        from config.celery import app as celery_app
+
+        terdaftar = set(celery_app.tasks.keys())
+        self.assertIn("config.tasks.buat_tagihan_bulanan", terdaftar)
+        self.assertIn("config.tasks.kirim_pengingat", terdaftar)
+        self.assertIn("config.tasks.tandai_terlambat", terdaftar)

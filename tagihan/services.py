@@ -57,6 +57,8 @@ def buat_tagihan_periode_berikut(hari_ini=None, hanya_h_min_7=False):
 
 
 def _buat_jadwal_pengingat(tagihan):
+    if tagihan.status == Tagihan.Status.LUNAS:
+        return
     jatuh = tagihan.jatuh_tempo
     for jenis, selisih in [
         (JadwalPengingat.Jenis.H_MIN_3, -3),
@@ -80,9 +82,13 @@ def buat_pengingat_jatuh_tempo():
     """Kirim pengingat yang waktunya sudah tiba sebagai notifikasi."""
     sekarang = timezone.now()
     terkirim = 0
-    for jadwal in JadwalPengingat.objects.filter(
-        terkirim=False, dijadwalkan_pada__lte=sekarang
-    ).select_related("tagihan__penghuni"):
+    for jadwal in (
+        JadwalPengingat.objects.filter(
+            terkirim=False, dijadwalkan_pada__lte=sekarang
+        )
+        .exclude(tagihan__status=Tagihan.Status.LUNAS)
+        .select_related("tagihan__penghuni", "tagihan__kamar")
+    ):
         tagihan = jadwal.tagihan
         Notifikasi.objects.create(
             penerima=tagihan.penghuni,

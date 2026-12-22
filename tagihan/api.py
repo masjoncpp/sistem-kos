@@ -147,6 +147,8 @@ def bayar_manual(
         return 409, {"detail": "Tagihan sudah lunas"}
     if tagihan.status == Tagihan.Status.MENUNGGU_VERIFIKASI:
         return 409, {"detail": "Tagihan sedang menunggu verifikasi"}
+    if tagihan.status == Tagihan.Status.MENUNGGU_VERIFIKASI:
+        return 409, {"detail": "Tagihan sedang menunggu verifikasi"}
     transaksi = pembayaran_manual.ajukan_bayar_manual(
         tagihan, metode, bukti
     )
@@ -191,6 +193,8 @@ def simulator_bayar_api(request, payload: SimulatorBayarIn):
     tagihan = _tagihan_untuk(request.auth, payload.tagihan_id)
     if tagihan.status == Tagihan.Status.LUNAS:
         return 409, {"detail": "Tagihan sudah lunas"}
+    if tagihan.status == Tagihan.Status.MENUNGGU_VERIFIKASI:
+        return 409, {"detail": "Tagihan sedang menunggu verifikasi"}
     transaksi = simulator_gateway.buat_pembayaran_simulator(tagihan)
     return 201, transaksi_to_dict(transaksi)
 

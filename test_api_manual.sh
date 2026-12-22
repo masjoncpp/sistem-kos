@@ -66,11 +66,17 @@ KODE=$(curl -s -o "$TMP_DIR/kos_booking.json" -w "%{http_code}" -X POST "$BASE_U
 cek "Booking sebagai penghuni" 201 "$KODE"
 
 printf 'GIF89a\x01\x00\x01\x00\x80\x00\x00\x00\x00\x00\xff\xff\xff!\xf9\x04\x01\x00\x00\x00\x00,\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;' > "$TMP_DIR/kos_bukti.gif"
-KODE=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$BASE_URL/api/tagihan/2/bayar-manual" \
+KODE=$(curl -s -o "$TMP_DIR/kos_manual.json" -w "%{http_code}" -X POST "$BASE_URL/api/tagihan/2/bayar-manual" \
   -H "Authorization: Bearer $TOKEN_BUDI" \
   -F "metode=MANUAL_TRANSFER" \
   -F "bukti=@$TMP_DIR/kos_bukti.gif;type=image/gif")
 cek "Bayar manual tagihan Desember" 201 "$KODE"
+
+TX_MANUAL_ID=$("$PYTHON" -c "import sys, json; print(json.load(sys.stdin)['id'])" < "$TMP_DIR/kos_manual.json")
+curl -s -o /dev/null -X POST "$BASE_URL/api/tagihan/transaksi/$TX_MANUAL_ID/verifikasi" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $TOKEN_PEMILIK" \
+  -d '{"diterima": false, "alasan": "Uji jalur simulator"}'
 
 KODE=$(curl -s -o "$TMP_DIR/kos_sim.json" -w "%{http_code}" -X POST "$BASE_URL/api/tagihan/simulator/bayar" \
   -H "Content-Type: application/json" \

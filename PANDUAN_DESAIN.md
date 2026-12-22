@@ -69,7 +69,7 @@ Daftar ikon terverifikasi (`lucide@1.94.0`):
 | Tombol Simulasikan Berhasil, Terima verifikasi | `check` |
 | Tombol Simulasikan Gagal, Tolak verifikasi | `x` |
 | Tombol Unggah bukti transfer | `upload` |
-| Tombol Buat Tiket | `plus` |
+| Tombol Buat Tiket (dicadangkan untuk Fase 4) | `plus` |
 | Tombol Filter katalog | `search` |
 | Notifikasi tagihan dan pembayaran | `bell` |
 
