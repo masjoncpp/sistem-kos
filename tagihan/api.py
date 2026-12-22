@@ -19,7 +19,11 @@ from ninja.errors import HttpError
 from ninja.files import UploadedFile
 
 from accounts.auth import jwt_auth
-from accounts.permissions import is_pengelola, require_pengelola
+from accounts.permissions import (
+    is_pengelola,
+    is_penghuni_aktif,
+    require_pengelola,
+)
 from tagihan import pembayaran_manual, simulator_gateway
 from tagihan.models import (
     Notifikasi,
@@ -131,6 +135,8 @@ def bayar_manual(
     metode: str = Form(...),
     bukti: UploadedFile = File(...),
 ):
+    if not is_penghuni_aktif(request.auth) and not is_pengelola(request.auth):
+        return 403, {"detail": "Hanya penghuni aktif yang boleh membayar"}
     tagihan = _tagihan_untuk(request.auth, tagihan_id)
     if metode not in (
         TransaksiPembayaran.Metode.MANUAL_TRANSFER,
@@ -139,6 +145,8 @@ def bayar_manual(
         return 409, {"detail": "Metode harus MANUAL_TRANSFER atau MANUAL_QRIS"}
     if tagihan.status == Tagihan.Status.LUNAS:
         return 409, {"detail": "Tagihan sudah lunas"}
+    if tagihan.status == Tagihan.Status.MENUNGGU_VERIFIKASI:
+        return 409, {"detail": "Tagihan sedang menunggu verifikasi"}
     if tagihan.status == Tagihan.Status.MENUNGGU_VERIFIKASI:
         return 409, {"detail": "Tagihan sedang menunggu verifikasi"}
     transaksi = pembayaran_manual.ajukan_bayar_manual(
@@ -180,9 +188,13 @@ def verifikasi_transaksi(
     response={201: TransaksiOut, 403: dict, 409: dict},
 )
 def simulator_bayar_api(request, payload: SimulatorBayarIn):
+    if not is_penghuni_aktif(request.auth) and not is_pengelola(request.auth):
+        return 403, {"detail": "Hanya penghuni aktif yang boleh membayar"}
     tagihan = _tagihan_untuk(request.auth, payload.tagihan_id)
     if tagihan.status == Tagihan.Status.LUNAS:
         return 409, {"detail": "Tagihan sudah lunas"}
+    if tagihan.status == Tagihan.Status.MENUNGGU_VERIFIKASI:
+        return 409, {"detail": "Tagihan sedang menunggu verifikasi"}
     transaksi = simulator_gateway.buat_pembayaran_simulator(tagihan)
     return 201, transaksi_to_dict(transaksi)
 

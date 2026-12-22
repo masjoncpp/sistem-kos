@@ -16,7 +16,7 @@ import secrets
 
 from django.utils import timezone
 
-from tagihan.models import Tagihan, TransaksiPembayaran
+from tagihan.models import Notifikasi, Tagihan, TransaksiPembayaran
 
 
 def buat_order_id():
@@ -68,4 +68,25 @@ def verifikasi_bayar_manual(transaksi, diterima, oleh, alasan=""):
             "diverifikasi_pada",
         ]
     )
+    if diterima:
+        Notifikasi.objects.create(
+            penerima=tagihan.penghuni,
+            judul=f"Pembayaran tagihan {tagihan.periode} diterima",
+            pesan=(
+                f"Pembayaran {transaksi.order_id} sebesar "
+                f"Rp{transaksi.jumlah:,} telah diverifikasi dan tagihan Lunas."
+            ),
+            jenis=Notifikasi.Jenis.PEMBAYARAN,
+        )
+    else:
+        catatan = f" Alasan: {alasan}." if alasan else ""
+        Notifikasi.objects.create(
+            penerima=tagihan.penghuni,
+            judul=f"Pembayaran tagihan {tagihan.periode} ditolak",
+            pesan=(
+                f"Bukti pembayaran {transaksi.order_id} ditolak.{catatan} "
+                "Silakan unggah ulang bukti pembayaran yang valid."
+            ),
+            jenis=Notifikasi.Jenis.PEMBAYARAN,
+        )
     return transaksi

@@ -24,7 +24,7 @@ import secrets
 from django.conf import settings
 from django.utils import timezone
 
-from tagihan.models import Tagihan, TransaksiPembayaran
+from tagihan.models import Notifikasi, Tagihan, TransaksiPembayaran
 
 HEADER_TANDA_TANGAN = "X-Simulator-Signature"
 
@@ -119,4 +119,13 @@ def proses_notifikasi(payload_bytes, tanda_tangan):
     tagihan.status = Tagihan.Status.LUNAS
     tagihan.dibayar_pada = sekarang
     tagihan.save(update_fields=["status", "dibayar_pada"])
+    Notifikasi.objects.create(
+        penerima=tagihan.penghuni,
+        judul=f"Pembayaran simulator {tagihan.periode} lunas",
+        pesan=(
+            f"Pembayaran order {transaksi.order_id} sebesar "
+            f"Rp{transaksi.jumlah:,} berhasil diverifikasi."
+        ),
+        jenis=Notifikasi.Jenis.PEMBAYARAN,
+    )
     return 200, {"detail": "Pembayaran lunas"}

@@ -7,7 +7,7 @@
 <p class="text-muted mt-1">Tagihan sewa Rp550.000 per bulan. Bayar manual dengan bukti transfer, atau lewat simulator gateway.</p>
 
 {% if tagihan_list %}
-<div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden mt-6">
+<div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-x-auto mt-6">
   <table class="w-full text-sm">
     <thead>
       <tr class="text-left text-muted border-b bg-bg">
@@ -34,13 +34,57 @@
           {% else %}<span class="text-xs font-ui font-semibold px-2 py-1 rounded-full bg-amber-50 text-menunggu">{{ tagihan.status }}</span>{% endif %}
         </td>
         <td class="py-3 px-4">
-          {% if tagihan.status != "Lunas" %}
-            <span class="inline-flex items-center gap-1.5 font-ui font-semibold bg-accent text-white px-3 py-1.5 rounded-lg"><i data-lucide="banknote" class="w-4 h-4"></i> Bayar Sekarang</span>
-          {% else %}
+          {% if tagihan.status == "Lunas" %}
             <span class="text-muted">Lunas</span>
+          {% elif tagihan.status == "Menunggu Verifikasi" %}
+            <span class="text-xs font-ui font-medium text-menunggu">Menunggu verifikasi pengelola</span>
+          {% elif not is_pengelola_user and penghuni_aktif %}
+            <div class="flex items-center gap-2 flex-wrap">
+              <form method="post" action="{% url 'mulai_simulator_web' tagihan.id %}">
+                {% csrf_token %}
+                <button type="submit" class="inline-flex items-center gap-1.5 font-ui text-xs font-semibold bg-accent hover:bg-amber-500 text-white px-3 py-1.5 rounded-lg">
+                  <i data-lucide="banknote" class="w-4 h-4"></i> Bayar Sekarang
+                </button>
+              </form>
+              <button type="button" onclick="document.getElementById('form-manual-{{ tagihan.id }}').classList.toggle('hidden')" class="inline-flex items-center gap-1.5 font-ui text-xs font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-ink px-3 py-1.5 rounded-lg">
+                <i data-lucide="upload" class="w-4 h-4"></i> Bayar Manual
+              </button>
+            </div>
+          {% else %}
+            <span class="text-xs text-muted">{{ tagihan.status }}</span>
           {% endif %}
         </td>
       </tr>
+      {% if not is_pengelola_user and penghuni_aktif and tagihan.status != "Lunas" and tagihan.status != "Menunggu Verifikasi" %}
+      <tr id="form-manual-{{ tagihan.id }}" class="hidden bg-bg border-b">
+        <td colspan="7" class="p-4">
+          <form method="post" action="{% url 'bayar_manual_web' tagihan.id %}" enctype="multipart/form-data" class="space-y-3">
+            {% csrf_token %}
+            <div class="text-xs text-muted">
+              Transfer ke <strong class="text-ink">{{ rekening.REKENING_BANK }} {{ rekening.NOMOR_REKENING }}</strong> a.n. <strong class="text-ink">{{ rekening.NAMA_REKENING }}</strong> sejumlah <strong class="text-ink">Rp{{ tagihan.jumlah }}</strong>, lalu unggah foto bukti.
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+              <div>
+                <label for="metode-{{ tagihan.id }}" class="block font-ui text-xs font-semibold mb-1">Metode</label>
+                <select id="metode-{{ tagihan.id }}" name="metode" class="w-full border border-slate-200 rounded-lg px-3 py-2 bg-white text-sm">
+                  <option value="MANUAL_TRANSFER">Transfer Bank</option>
+                  <option value="MANUAL_QRIS">QRIS Statis</option>
+                </select>
+              </div>
+              <div>
+                <label for="bukti-{{ tagihan.id }}" class="block font-ui text-xs font-semibold mb-1">Foto Bukti Transfer</label>
+                <input id="bukti-{{ tagihan.id }}" name="bukti" type="file" accept="image/*" required class="w-full border border-slate-200 rounded-lg px-3 py-1.5 bg-white text-sm">
+              </div>
+              <div>
+                <button type="submit" class="inline-flex items-center gap-1.5 font-ui text-xs font-semibold bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg">
+                  <i data-lucide="upload" class="w-4 h-4"></i> Unggah Bukti
+                </button>
+              </div>
+            </div>
+          </form>
+        </td>
+      </tr>
+      {% endif %}
       {% endfor %}
     </tbody>
   </table>
@@ -51,4 +95,138 @@
   <p class="mt-3 text-muted">Belum ada tagihan.</p>
 </div>
 {% endif %}
+
+{% if is_pengelola_user %}
+<div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-x-auto mt-6">
+  <div class="px-4 py-3 border-b bg-bg">
+    <h2 class="font-ui text-base font-bold">Verifikasi Pembayaran Manual</h2>
+  </div>
+  {% if transaksi_manual_list %}
+  <table class="w-full text-sm">
+    <thead>
+      <tr class="text-left text-muted border-b bg-bg">
+        <th class="py-3 px-4 font-ui">Order</th>
+        <th class="py-3 px-4 font-ui">Tagihan</th>
+        <th class="py-3 px-4 font-ui">Penghuni</th>
+        <th class="py-3 px-4 font-ui">Metode</th>
+        <th class="py-3 px-4 font-ui">Bukti</th>
+        <th class="py-3 px-4 font-ui">Status</th>
+        <th class="py-3 px-4 font-ui">Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for tx in transaksi_manual_list %}
+      <tr class="border-b last:border-0">
+        <td class="py-3 px-4 font-medium">{{ tx.order_id }}</td>
+        <td class="py-3 px-4">{{ tx.tagihan.periode }} &middot; Kamar {{ tx.tagihan.kamar.nomor }}</td>
+        <td class="py-3 px-4">{{ tx.tagihan.penghuni.username }}</td>
+        <td class="py-3 px-4">{{ tx.get_metode_display }}</td>
+        <td class="py-3 px-4">
+          {% if tx.bukti %}
+            <a href="{{ tx.bukti.url }}" target="_blank" class="inline-flex items-center gap-1 text-primary hover:underline font-ui text-xs font-semibold">
+              <i data-lucide="eye" class="w-3.5 h-3.5"></i> Lihat Bukti
+            </a>
+          {% else %}
+            <span class="text-xs text-muted">-</span>
+          {% endif %}
+        </td>
+        <td class="py-3 px-4">
+          {% if tx.status == "Lunas" %}
+            <span class="text-xs font-ui font-semibold px-2 py-1 rounded-full bg-green-50 text-lunas">{{ tx.status }}</span>
+          {% elif tx.status == "Ditolak" or tx.status == "Gagal" %}
+            <span class="text-xs font-ui font-semibold px-2 py-1 rounded-full bg-red-50 text-terlambat">{{ tx.status }}</span>
+          {% else %}
+            <span class="text-xs font-ui font-semibold px-2 py-1 rounded-full bg-amber-50 text-menunggu">{{ tx.status }}</span>
+          {% endif %}
+        </td>
+        <td class="py-3 px-4">
+          {% if tx.status == "Menunggu Verifikasi" %}
+            <div class="flex items-center gap-2 flex-wrap">
+              <form method="post" action="{% url 'verifikasi_manual_web' tx.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="aksi" value="terima">
+                <button type="submit" class="inline-flex items-center gap-1 font-ui text-xs font-semibold bg-primary hover:bg-primary-dark text-white px-3 py-1.5 rounded-lg">
+                  <i data-lucide="check" class="w-3.5 h-3.5"></i> Terima
+                </button>
+              </form>
+              <form method="post" action="{% url 'verifikasi_manual_web' tx.id %}" class="flex items-center gap-1.5">
+                {% csrf_token %}
+                <input type="hidden" name="aksi" value="tolak">
+                <input type="text" name="alasan" placeholder="Alasan tolak" class="border border-slate-200 rounded-lg px-2 py-1 text-xs w-36">
+                <button type="submit" class="inline-flex items-center gap-1 font-ui text-xs font-semibold bg-white border border-slate-200 hover:bg-red-50 text-terlambat px-3 py-1.5 rounded-lg">
+                  <i data-lucide="x" class="w-3.5 h-3.5"></i> Tolak
+                </button>
+              </form>
+            </div>
+          {% elif tx.status == "Ditolak" and tx.alasan_tolak %}
+            <span class="text-xs text-terlambat">Alasan: {{ tx.alasan_tolak }}</span>
+          {% else %}
+            <span class="text-xs text-muted">{{ tx.status }}</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="p-4 text-sm text-muted">Belum ada transaksi pembayaran manual.</p>
+  {% endif %}
+</div>
+{% elif transaksi_saya %}
+<div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-x-auto mt-6">
+  <div class="px-4 py-3 border-b bg-bg">
+    <h2 class="font-ui text-base font-bold">Riwayat Transaksi Pembayaran</h2>
+  </div>
+  <table class="w-full text-sm">
+    <thead>
+      <tr class="text-left text-muted border-b bg-bg">
+        <th class="py-3 px-4 font-ui">Order</th>
+        <th class="py-3 px-4 font-ui">Periode</th>
+        <th class="py-3 px-4 font-ui">Metode</th>
+        <th class="py-3 px-4 font-ui">Status</th>
+        <th class="py-3 px-4 font-ui">Keterangan</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for tx in transaksi_saya %}
+      <tr class="border-b last:border-0">
+        <td class="py-3 px-4 font-medium">{{ tx.order_id }}</td>
+        <td class="py-3 px-4">{{ tx.tagihan.periode }}</td>
+        <td class="py-3 px-4">{{ tx.get_metode_display }}</td>
+        <td class="py-3 px-4">
+          {% if tx.status == "Lunas" %}
+            <span class="text-xs font-ui font-semibold px-2 py-1 rounded-full bg-green-50 text-lunas">{{ tx.status }}</span>
+          {% elif tx.status == "Ditolak" or tx.status == "Gagal" %}
+            <span class="text-xs font-ui font-semibold px-2 py-1 rounded-full bg-red-50 text-terlambat">{{ tx.status }}</span>
+          {% else %}
+            <span class="text-xs font-ui font-semibold px-2 py-1 rounded-full bg-amber-50 text-menunggu">{{ tx.status }}</span>
+          {% endif %}
+        </td>
+        <td class="py-3 px-4 text-xs text-muted">
+          {% if tx.alasan_tolak %}{{ tx.alasan_tolak }}{% elif tx.referensi_eksternal %}{{ tx.referensi_eksternal }}{% else %}-{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 mt-6">
+  <h2 class="font-ui text-base font-bold flex items-center gap-2">
+    <i data-lucide="bell" class="w-4 h-4 text-primary"></i> Notifikasi Tagihan &amp; Pembayaran
+  </h2>
+  {% if notifikasi_list %}
+  <ul class="mt-3 divide-y divide-slate-100 text-sm">
+    {% for notif in notifikasi_list %}
+    <li class="py-2.5">
+      <p class="font-ui font-semibold text-ink">{{ notif.judul }}</p>
+      <p class="text-muted text-xs mt-0.5">{{ notif.pesan }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="text-sm text-muted mt-2">Belum ada notifikasi.</p>
+  {% endif %}
+</div>
 {% endblock %}

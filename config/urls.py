@@ -25,9 +25,14 @@ from laporan.views import (
     rekap_json,
     rekap_pdf,
 )
-from tagihan.views import simulator_bayar
+from tagihan.views import (
+    bayar_manual_web,
+    mulai_simulator_web,
+    simulator_bayar,
+    tagihan_page,
+    verifikasi_manual_web,
+)
 from tiket.views import tiket_page
-from tagihan.views import tagihan_page
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -53,6 +58,21 @@ urlpatterns = [
     ),
     path("dashboard/", dashboard_pemilik, name="dashboard_pemilik"),
     path("tagihan/", tagihan_page, name="tagihan_page"),
+    path(
+        "tagihan/<int:tagihan_id>/bayar-manual/",
+        bayar_manual_web,
+        name="bayar_manual_web",
+    ),
+    path(
+        "tagihan/<int:tagihan_id>/simulator/",
+        mulai_simulator_web,
+        name="mulai_simulator_web",
+    ),
+    path(
+        "tagihan/transaksi/<int:transaksi_id>/verifikasi/",
+        verifikasi_manual_web,
+        name="verifikasi_manual_web",
+    ),
     path("tiket/", tiket_page, name="tiket_page"),
     path(
         "simulator/bayar/<str:order_id>/",
