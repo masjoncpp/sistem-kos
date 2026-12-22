@@ -75,15 +75,33 @@ curl -X POST http://127.0.0.1:8000/api/tagihan/simulator/webhook \
   -d '{"order_id": "KOS-ABC123", "status": "settlement", "transaction_id": "SIM-XYZ"}'
 ```
 
+Halaman web tagihan dan pembayaran (session auth + CSRF):
+
+| Route Web | Metode | Akses | Keterangan |
+| --- | --- | --- | --- |
+| `/tagihan/` | GET | Login web | Daftar tagihan, riwayat transaksi, verifikasi manual, dan notifikasi |
+| `/tagihan/{id}/bayar-manual/` | POST | Penghuni aktif | Unggah bukti transfer / QRIS dari web |
+| `/tagihan/{id}/simulator/` | POST | Penghuni aktif | Mulai sesi simulator gateway lokal |
+| `/tagihan/transaksi/{id}/verifikasi/` | POST | PEMILIK atau PENJAGA | Terima atau tolak bukti bayar manual |
+
 ## Tiket aduan
 
 | Endpoint | Metode | Akses | Keterangan |
 | --- | --- | --- | --- |
-| /api/tiket/ | POST | JWT penghuni aktif | Hanya penghuni aktif yang boleh membuat |
+| /api/tiket/ | POST | JWT penghuni aktif | Hanya penghuni aktif yang boleh membuat (mengembalikan `sla_respons_jam` dan `sla_selesai_jam`) |
 | /api/tiket/ | GET | JWT | Milik sendiri, pengelola melihat semua |
 | /api/tiket/{id} | GET | JWT | Milik sendiri atau pengelola |
 | /api/tiket/{id} | PATCH | PEMILIK atau PENJAGA | Ubah status Open, In Progress, atau Closed |
 | /api/tiket/{id}/tindak-lanjut | POST | PEMILIK atau PENJAGA | Tulis catatan penanganan |
+
+Halaman web tiket aduan (session auth + CSRF):
+
+| Route Web | Metode | Akses | Keterangan |
+| --- | --- | --- | --- |
+| `/tiket/` | GET | Login web | Daftar tiket, batas SLA, tindak lanjut, dan notifikasi tiket |
+| `/tiket/buat/` | POST | Penghuni aktif | Buat tiket baru dengan prioritas Tinggi/Sedang/Rendah |
+| `/tiket/{id}/status/` | POST | PEMILIK atau PENJAGA | Ubah status Open, In Progress, atau Closed |
+| `/tiket/{id}/tindak-lanjut/` | POST | PEMILIK atau PENJAGA | Tambah catatan tindak lanjut |
 
 ## Laporan
 

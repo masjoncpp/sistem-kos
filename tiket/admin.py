@@ -55,6 +55,9 @@ class LogInsidenKehilanganAdmin(admin.ModelAdmin):
 class CatatanLogInsidenAdmin(admin.ModelAdmin):
     list_display = ("id", "log", "penulis", "created_at")
 
+    def has_delete_permission(self, request, obj=None):
+        return False
+
 
 @admin.register(DetailBarangHilang)
 class DetailBarangHilangAdmin(admin.ModelAdmin):
@@ -64,3 +67,6 @@ class DetailBarangHilangAdmin(admin.ModelAdmin):
         "nama_barang",
         "perkiraan_nilai",
     )
+
+    def has_delete_permission(self, request, obj=None):
+        return False

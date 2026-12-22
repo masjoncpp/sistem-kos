@@ -3,24 +3,126 @@
 {% block title %}Tiket Aduan | Kost Bapak Sugiono{% endblock %}
 
 {% block content %}
-<h1 class="font-judul text-3xl font-extrabold">Tiket Aduan</h1>
-<p class="text-muted mt-1">Aduan fasilitas dari penghuni aktif, ditangani sesuai SLA.</p>
+<div class="flex items-center justify-between flex-wrap gap-3">
+  <div>
+    <h1 class="font-judul text-3xl font-extrabold">Tiket Aduan</h1>
+    <p class="text-muted mt-1">Aduan fasilitas dari penghuni aktif, ditangani sesuai SLA.</p>
+  </div>
+  {% if hunian_user %}
+  <button type="button" onclick="document.getElementById('form-buat-tiket').classList.toggle('hidden')" class="inline-flex items-center gap-1.5 font-ui text-sm font-semibold bg-primary hover:bg-primary-dark text-white px-4 py-2.5 rounded-xl">
+    <i data-lucide="plus" class="w-4 h-4"></i> Buat Tiket
+  </button>
+  {% endif %}
+</div>
+
+{% if hunian_user %}
+<form id="form-buat-tiket" method="post" action="{% url 'buat_tiket_web' %}" class="hidden bg-white rounded-2xl shadow-sm border border-slate-100 p-5 mt-5 space-y-4">
+  {% csrf_token %}
+  <h2 class="font-ui text-base font-bold">Buat Tiket Aduan Fasilitas (Kamar {{ hunian_user.kamar.nomor }})</h2>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div>
+      <label for="id_judul" class="block font-ui text-sm font-semibold">Judul Keluhan</label>
+      <input id="id_judul" name="judul" type="text" required placeholder="Contoh: Keran bocor" class="mt-1 w-full border border-slate-200 rounded-lg px-3 py-2 text-sm">
+    </div>
+    <div>
+      <label for="id_prioritas" class="block font-ui text-sm font-semibold">Prioritas &amp; SLA</label>
+      <select id="id_prioritas" name="prioritas" class="mt-1 w-full border border-slate-200 rounded-lg px-3 py-2 bg-white text-sm">
+        <option value="Tinggi">Tinggi (Respons 2 jam, Selesai 24 jam)</option>
+        <option value="Sedang" selected>Sedang (Respons 8 jam, Selesai 72 jam)</option>
+        <option value="Rendah">Rendah (Respons 24 jam, Selesai 168 jam)</option>
+      </select>
+    </div>
+  </div>
+  <div>
+    <label for="id_deskripsi" class="block font-ui text-sm font-semibold">Deskripsi</label>
+    <textarea id="id_deskripsi" name="deskripsi" rows="3" required placeholder="Jelaskan kondisi fasilitas yang bermasalah..." class="mt-1 w-full border border-slate-200 rounded-lg px-3 py-2 text-sm"></textarea>
+  </div>
+  <button type="submit" class="inline-flex items-center gap-1.5 font-ui text-sm font-semibold bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-xl">
+    <i data-lucide="plus" class="w-4 h-4"></i> Kirim Tiket
+  </button>
+</form>
+{% elif not is_pengelola_user %}
+<div class="bg-amber-50 border border-amber-200 text-menunggu rounded-2xl px-4 py-3 text-sm font-ui mt-5">
+  Hanya penghuni dengan hunian aktif yang dapat membuat tiket aduan (BR-03).
+</div>
+{% endif %}
 
 {% if tiket_list %}
-<div class="space-y-3 mt-6">
+<div class="space-y-4 mt-6">
   {% for tiket in tiket_list %}
-  <article class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
+  <article class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
     <div class="flex items-center justify-between flex-wrap gap-2">
-      <h2 class="font-ui font-bold">{{ tiket.nomor }} &middot; {{ tiket.judul }}</h2>
+      <h2 class="font-ui text-base font-bold">{{ tiket.nomor }} &middot; {{ tiket.judul }}</h2>
       <div class="flex gap-2">
-        {% if tiket.prioritas == "Tinggi" %}<span class="text-xs font-ui font-semibold px-2 py-1 rounded-full bg-red-50 text-terlambat">Tinggi</span>
-        {% elif tiket.prioritas == "Sedang" %}<span class="text-xs font-ui font-semibold px-2 py-1 rounded-full bg-amber-50 text-menunggu">Sedang</span>
-        {% else %}<span class="text-xs font-ui font-semibold px-2 py-1 rounded-full bg-blue-50 text-rendah">Rendah</span>{% endif %}
-        <span class="text-xs font-ui font-semibold px-2 py-1 rounded-full bg-slate-100 text-ink">{{ tiket.status }}</span>
+        {% if tiket.prioritas == "Tinggi" %}<span class="text-xs font-ui font-semibold px-2.5 py-1 rounded-full bg-red-50 text-terlambat">Tinggi</span>
+        {% elif tiket.prioritas == "Sedang" %}<span class="text-xs font-ui font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-menunggu">Sedang</span>
+        {% else %}<span class="text-xs font-ui font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-rendah">Rendah</span>{% endif %}
+
+        {% if tiket.status == "Closed" %}
+          <span class="text-xs font-ui font-semibold px-2.5 py-1 rounded-full bg-green-50 text-lunas">Closed</span>
+        {% elif tiket.status == "In Progress" %}
+          <span class="text-xs font-ui font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-rendah">In Progress</span>
+        {% else %}
+          <span class="text-xs font-ui font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-menunggu">Open</span>
+        {% endif %}
+        {% if tiket.melewati_sla %}
+          <span class="inline-flex items-center gap-1 text-xs font-ui font-semibold px-2.5 py-1 rounded-full bg-red-50 text-terlambat">
+            <i data-lucide="triangle-alert" class="w-3.5 h-3.5"></i> Lewat SLA
+          </span>
+        {% endif %}
       </div>
     </div>
-    <p class="text-sm text-muted mt-2">{{ tiket.deskripsi }}</p>
-    <p class="text-xs text-muted mt-2">Kamar {{ tiket.kamar.nomor }} &middot; {{ tiket.penghuni.username }} &middot; SLA sampai {{ tiket.sla_deadline }}</p>
+    <p class="text-sm text-ink mt-2">{{ tiket.deskripsi }}</p>
+    <p class="text-xs text-muted mt-2">Kamar {{ tiket.kamar.nomor }} &middot; {{ tiket.penghuni.username }} &middot; Dibuat {{ tiket.created_at|date:"d M Y H:i" }}</p>
+    <p class="text-xs text-muted mt-1 flex items-center gap-1.5 flex-wrap">
+      <i data-lucide="clock" class="w-3.5 h-3.5 text-primary shrink-0"></i>
+      <span>SLA Respons: {{ tiket.sla_respons_jam }} jam (batas {{ tiket.batas_respons|date:"d M Y H:i" }}) &middot; SLA Selesai: {{ tiket.sla_selesai_jam }} jam (batas {{ tiket.sla_deadline|date:"d M Y H:i" }}){% if tiket.ditutup_pada %} &middot; Ditutup {{ tiket.ditutup_pada|date:"d M Y H:i" }}{% endif %}</span>
+    </p>
+
+    {% if tiket.tindak_lanjut.all %}
+    <div class="mt-4 pt-3 border-t border-slate-100 space-y-2">
+      <p class="font-ui text-xs font-semibold text-muted flex items-center gap-1.5">
+        <i data-lucide="wrench" class="w-3.5 h-3.5 text-primary"></i> Catatan Tindak Lanjut
+      </p>
+      {% for item in tiket.tindak_lanjut.all %}
+      <div class="bg-bg rounded-xl px-3 py-2 text-xs">
+        <span class="font-ui font-semibold text-ink">{{ item.penulis.username }}</span>
+        <span class="text-muted">({{ item.created_at|date:"d M Y H:i" }}):</span>
+        <span class="text-ink">{{ item.pesan }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if is_pengelola_user %}
+    <div class="mt-4 pt-3 border-t border-slate-100">
+      {% if tiket.status == "Closed" %}
+      <p class="text-xs text-muted">Tiket sudah Closed (final) dan tidak dapat diubah atau ditambah tindak lanjut.</p>
+      {% else %}
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <form method="post" action="{% url 'ubah_status_tiket_web' tiket.id %}" class="flex items-center gap-2">
+          {% csrf_token %}
+          <select name="status" class="border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-xs">
+            {% if tiket.status == "Open" %}
+            <option value="In Progress">In Progress</option>
+            {% endif %}
+            <option value="Closed">Closed</option>
+          </select>
+          <button type="submit" class="inline-flex items-center gap-1 font-ui text-xs font-semibold bg-primary hover:bg-primary-dark text-white px-3 py-1.5 rounded-lg">
+            <i data-lucide="check" class="w-3.5 h-3.5"></i> Simpan Status
+          </button>
+        </form>
+        <form method="post" action="{% url 'tambah_tindak_lanjut_web' tiket.id %}" class="flex items-center gap-2">
+          {% csrf_token %}
+          <input type="text" name="pesan" required placeholder="Tulis catatan tindak lanjut..." class="flex-1 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs">
+          <button type="submit" class="inline-flex items-center gap-1 font-ui text-xs font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-ink px-3 py-1.5 rounded-lg shrink-0">
+            <i data-lucide="wrench" class="w-3.5 h-3.5"></i> Tambah Tindak Lanjut
+          </button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
   </article>
   {% endfor %}
 </div>
@@ -30,4 +132,22 @@
   <p class="mt-3 text-muted">Belum ada tiket aduan.</p>
 </div>
 {% endif %}
+
+<div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 mt-6">
+  <h2 class="font-ui text-base font-bold flex items-center gap-2">
+    <i data-lucide="bell" class="w-4 h-4 text-primary"></i> Notifikasi Tiket
+  </h2>
+  {% if notifikasi_tiket_list %}
+  <ul class="mt-3 divide-y divide-slate-100 text-sm">
+    {% for notif in notifikasi_tiket_list %}
+    <li class="py-2.5">
+      <p class="font-ui font-semibold text-ink">{{ notif.judul }}</p>
+      <p class="text-muted text-xs mt-0.5">{{ notif.pesan }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="text-sm text-muted mt-2">Belum ada notifikasi tiket.</p>
+  {% endif %}
+</div>
 {% endblock %}

@@ -32,7 +32,12 @@ from tagihan.views import (
     tagihan_page,
     verifikasi_manual_web,
 )
-from tiket.views import tiket_page
+from tiket.views import (
+    buat_tiket_web,
+    tambah_tindak_lanjut_web,
+    tiket_page,
+    ubah_status_tiket_web,
+)
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -74,6 +79,17 @@ urlpatterns = [
         name="verifikasi_manual_web",
     ),
     path("tiket/", tiket_page, name="tiket_page"),
+    path("tiket/buat/", buat_tiket_web, name="buat_tiket_web"),
+    path(
+        "tiket/<int:tiket_id>/status/",
+        ubah_status_tiket_web,
+        name="ubah_status_tiket_web",
+    ),
+    path(
+        "tiket/<int:tiket_id>/tindak-lanjut/",
+        tambah_tindak_lanjut_web,
+        name="tambah_tindak_lanjut_web",
+    ),
     path(
         "simulator/bayar/<str:order_id>/",
         simulator_bayar,
