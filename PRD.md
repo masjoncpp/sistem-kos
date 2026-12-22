@@ -127,7 +127,7 @@ Empat belas tabel dari ERD dokumen rancangan dipakai apa adanya.
 - Tanpa Midtrans, pembayaran memakai manual dan simulator gateway lokal
 - Tanpa WhatsApp, notifikasi hanya di dalam aplikasi
 - Tema teal dan amber, font Nunito untuk judul besar, Plus Jakarta Sans untuk judul antarmuka, Inter untuk isi
-- Ikon Font Awesome Jelly, hanya tersedia di paket Pro+ yang berbayar
+- Ikon Lucide (gratis, lisensi ISC), dimuat lewat CDN UMD terpin dengan atribut data-lucide dan lucide.createIcons()
 - Satu kos, Kost Bapak Sugiono, sepuluh kamar, tarif Rp550.000 per bulan
 
 ## 11. Batasan dan asumsi

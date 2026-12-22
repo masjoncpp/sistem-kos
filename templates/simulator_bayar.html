@@ -11,8 +11,8 @@
   <p class="text-sm text-muted mt-2">Halaman ini meniru halaman pembayaran gateway. Pilih hasil untuk menguji webhook.</p>
   <form method="post" class="mt-5 space-y-3">
     {% csrf_token %}
-    <button type="submit" name="hasil" value="berhasil" class="w-full font-ui font-bold bg-primary hover:bg-primary-dark text-white px-4 py-2.5 rounded-xl">Simulasikan Berhasil</button>
-    <button type="submit" name="hasil" value="gagal" class="w-full font-ui font-bold bg-white border border-slate-200 px-4 py-2.5 rounded-xl">Simulasikan Gagal</button>
+    <button type="submit" name="hasil" value="berhasil" class="w-full inline-flex items-center justify-center gap-2 font-ui font-bold bg-primary hover:bg-primary-dark text-white px-4 py-2.5 rounded-xl"><i data-lucide="check" class="w-4 h-4"></i> Simulasikan Berhasil</button>
+    <button type="submit" name="hasil" value="gagal" class="w-full inline-flex items-center justify-center gap-2 font-ui font-bold bg-white border border-slate-200 px-4 py-2.5 rounded-xl"><i data-lucide="x" class="w-4 h-4"></i> Simulasikan Gagal</button>
   </form>
 </div>
 {% endblock %}

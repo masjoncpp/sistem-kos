@@ -9,19 +9,19 @@
 
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
   <div class="bg-white rounded-2xl shadow-sm p-4 border border-slate-100">
-    <p class="font-ui text-sm text-muted flex items-center gap-2"><i class="fa-jelly fa-regular fa-bed text-primary"></i> Kamar Terisi</p>
+    <p class="font-ui text-sm text-muted flex items-center gap-2"><i data-lucide="bed-double" class="w-4 h-4 text-primary"></i> Kamar Terisi</p>
     <p class="font-judul text-3xl font-extrabold mt-1">{{ rekap.kamar_terisi }}<span class="text-lg text-muted"> / {{ rekap.total_kamar }}</span></p>
   </div>
   <div class="bg-white rounded-2xl shadow-sm p-4 border border-slate-100">
-    <p class="font-ui text-sm text-muted flex items-center gap-2"><i class="fa-jelly fa-regular fa-wallet text-primary"></i> Pemasukan Lunas</p>
+    <p class="font-ui text-sm text-muted flex items-center gap-2"><i data-lucide="wallet" class="w-4 h-4 text-primary"></i> Pemasukan Lunas</p>
     <p class="font-judul text-3xl font-extrabold mt-1">Rp{{ rekap.pemasukan }}</p>
   </div>
   <div class="bg-white rounded-2xl shadow-sm p-4 border border-slate-100">
-    <p class="font-ui text-sm text-muted flex items-center gap-2"><i class="fa-jelly fa-regular fa-receipt text-primary"></i> Tagihan Menunggu</p>
+    <p class="font-ui text-sm text-muted flex items-center gap-2"><i data-lucide="receipt" class="w-4 h-4 text-primary"></i> Tagihan Menunggu</p>
     <p class="font-judul text-3xl font-extrabold mt-1">{{ rekap.tagihan_menunggu }}</p>
   </div>
   <div class="bg-white rounded-2xl shadow-sm p-4 border border-slate-100">
-    <p class="font-ui text-sm text-muted flex items-center gap-2"><i class="fa-jelly fa-regular fa-ticket text-primary"></i> Tiket Open</p>
+    <p class="font-ui text-sm text-muted flex items-center gap-2"><i data-lucide="ticket" class="w-4 h-4 text-primary"></i> Tiket Open</p>
     <p class="font-judul text-3xl font-extrabold mt-1">{{ rekap.tiket_per_status.Open|default:0 }}</p>
   </div>
 </div>
@@ -30,8 +30,8 @@
   <div class="flex items-center justify-between flex-wrap gap-2">
     <h2 class="font-ui text-lg font-bold">Pemasukan per Bulan</h2>
     <div class="flex gap-2">
-      <a href="{% url 'rekap_pdf' %}" class="font-ui text-sm font-semibold bg-primary text-white px-3 py-2 rounded-lg">Unduh PDF</a>
-      <a href="{% url 'rekap_csv' %}" class="font-ui text-sm font-semibold bg-white border border-slate-200 px-3 py-2 rounded-lg">Unduh CSV</a>
+      <a href="{% url 'rekap_pdf' %}" class="inline-flex items-center gap-1.5 font-ui text-sm font-semibold bg-primary text-white px-3 py-2 rounded-lg"><i data-lucide="download" class="w-4 h-4"></i> Unduh PDF</a>
+      <a href="{% url 'rekap_csv' %}" class="inline-flex items-center gap-1.5 font-ui text-sm font-semibold bg-white border border-slate-200 px-3 py-2 rounded-lg"><i data-lucide="download" class="w-4 h-4"></i> Unduh CSV</a>
     </div>
   </div>
   <div class="h-64 mt-4"><canvas id="grafik-pemasukan"></canvas></div>

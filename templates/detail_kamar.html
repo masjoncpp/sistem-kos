@@ -3,13 +3,13 @@
 {% block title %}Kamar {{ kamar.nomor }} | Kost Bapak Sugiono{% endblock %}
 
 {% block content %}
-<a href="{% url 'katalog' %}" class="font-ui text-sm text-primary hover:underline">&larr; Kembali ke katalog</a>
+<a href="{% url 'katalog' %}" class="inline-flex items-center gap-1.5 font-ui text-sm text-primary hover:underline"><i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali ke katalog</a>
 <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden mt-4">
   {% if kamar.foto %}
     <img src="{{ kamar.foto.url }}" alt="Foto Kamar {{ kamar.nomor }}" class="w-full h-72 object-cover">
   {% else %}
     <div class="w-full h-72 bg-teal-50 flex items-center justify-center">
-      <i class="fa-jelly fa-regular fa-bed text-7xl text-primary"></i>
+      <i data-lucide="bed-double" class="w-16 h-16 text-7xl text-primary"></i>
     </div>
   {% endif %}
   <div class="p-6">
@@ -36,16 +36,16 @@
     </ul>
     {% if kamar.status == "Kosong" %}
       {% if user.is_authenticated %}
-        <button onclick="document.getElementById('form-survei').classList.toggle('hidden')" class="mt-6 font-ui font-bold bg-accent hover:bg-amber-500 text-white px-5 py-3 rounded-xl">
-          <i class="fa-jelly fa-regular fa-calendar-check"></i> Ajukan Survei
+        <button onclick="document.getElementById('form-survei').classList.toggle('hidden')" class="mt-6 inline-flex items-center gap-2 font-ui font-bold bg-accent hover:bg-amber-500 text-white px-5 py-3 rounded-xl">
+          <i data-lucide="calendar-check" class="w-5 h-5"></i> Ajukan Survei
         </button>
         <form id="form-survei" method="post" action="/api/kamar/booking" class="hidden mt-4 bg-bg rounded-xl p-4">
           {% csrf_token %}
           <p class="text-sm text-muted">Isi formulir ini, lalu pemilik atau penjaga akan mengonfirmasi paling lambat 24 jam.</p>
         </form>
       {% else %}
-        <a href="{% url 'login' %}" class="mt-6 inline-block font-ui font-bold bg-accent hover:bg-amber-500 text-white px-5 py-3 rounded-xl">
-          <i class="fa-jelly fa-regular fa-calendar-check"></i> Ajukan Survei
+        <a href="{% url 'login' %}" class="mt-6 inline-flex items-center gap-2 font-ui font-bold bg-accent hover:bg-amber-500 text-white px-5 py-3 rounded-xl">
+          <i data-lucide="calendar-check" class="w-5 h-5"></i> Ajukan Survei
         </a>
         <p class="text-sm text-muted mt-2">Masuk dulu untuk mengajukan survei kamar.</p>
       {% endif %}

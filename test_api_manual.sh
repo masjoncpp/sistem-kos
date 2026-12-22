@@ -6,6 +6,17 @@
 # Skrip berhenti pada kegagalan pertama (set -e).
 set -e
 
+if [ -z "${SIMULATOR_HMAC_SECRET:-}" ] && [ -f .env ]; then
+  SIMULATOR_HMAC_SECRET=$(grep -E '^SIMULATOR_HMAC_SECRET=' .env | tail -n 1 | cut -d'=' -f2- | tr -d '\r"'"'")
+fi
+
+if command -v python3 >/dev/null 2>&1 && python3 -c "pass" >/dev/null 2>&1; then
+  PYTHON=python3
+else
+  PYTHON=python
+fi
+
+TMP_DIR=$(cygpath -m /tmp 2>/dev/null || echo /tmp)
 BASE_URL="${BASE_URL:-http://127.0.0.1:8000}"
 SIM_SECRET="${SIMULATOR_HMAC_SECRET:-dev-only-change-me-simulator-secret}"
 LULUS=0
@@ -24,7 +35,7 @@ cek() {
   fi
 }
 
-KODE=$(curl -s -o /tmp/kos_katalog.json -w "%{http_code}" "$BASE_URL/api/kamar/")
+KODE=$(curl -s -o "$TMP_DIR/kos_katalog.json" -w "%{http_code}" "$BASE_URL/api/kamar/")
 cek "Katalog publik" 200 "$KODE"
 
 KODE=$(curl -s -o /dev/null -w "%{http_code}" "$BASE_URL/api/auth/me")
@@ -33,7 +44,7 @@ cek "Me tanpa token" 401 "$KODE"
 TOKEN_PEMILIK=$(curl -s -X POST "$BASE_URL/api/auth/login" \
   -H "Content-Type: application/json" \
   -d '{"username": "pemilik", "password": "pemilik123"}' \
-  | python3 -c "import sys, json; print(json.load(sys.stdin)['access_token'])")
+  | "$PYTHON" -c "import sys, json; print(json.load(sys.stdin)['access_token'])")
 KODE=$(curl -s -o /dev/null -w "%{http_code}" "$BASE_URL/api/auth/me" \
   -H "Authorization: Bearer $TOKEN_PEMILIK")
 cek "Login pemilik dan me" 200 "$KODE"
@@ -41,35 +52,35 @@ cek "Login pemilik dan me" 200 "$KODE"
 TOKEN_BUDI=$(curl -s -X POST "$BASE_URL/api/auth/login" \
   -H "Content-Type: application/json" \
   -d '{"username": "budi", "password": "budi123"}' \
-  | python3 -c "import sys, json; print(json.load(sys.stdin)['access_token'])")
+  | "$PYTHON" -c "import sys, json; print(json.load(sys.stdin)['access_token'])")
 
 KODE=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$BASE_URL/api/kamar/booking" \
   -H "Content-Type: application/json" \
   -d '{"kamar_id": 2, "nama": "Budi", "no_hp": "081234567890", "tanggal_survai": "2026-12-23T10:00:00+07:00"}')
 cek "Booking tanpa token" 401 "$KODE"
 
-KODE=$(curl -s -o /tmp/kos_booking.json -w "%{http_code}" -X POST "$BASE_URL/api/kamar/booking" \
+KODE=$(curl -s -o "$TMP_DIR/kos_booking.json" -w "%{http_code}" -X POST "$BASE_URL/api/kamar/booking" \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $TOKEN_BUDI" \
   -d '{"kamar_id": 2, "nama": "Budi", "no_hp": "081234567890", "tanggal_survai": "2026-12-23T10:00:00+07:00"}')
 cek "Booking sebagai penghuni" 201 "$KODE"
 
-printf 'GIF89a\x01\x00\x01\x00\x80\x00\x00\x00\x00\x00\xff\xff\xff!\xf9\x04\x01\x00\x00\x00\x00,\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;' > /tmp/kos_bukti.gif
+printf 'GIF89a\x01\x00\x01\x00\x80\x00\x00\x00\x00\x00\xff\xff\xff!\xf9\x04\x01\x00\x00\x00\x00,\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;' > "$TMP_DIR/kos_bukti.gif"
 KODE=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$BASE_URL/api/tagihan/2/bayar-manual" \
   -H "Authorization: Bearer $TOKEN_BUDI" \
   -F "metode=MANUAL_TRANSFER" \
-  -F "bukti=@/tmp/kos_bukti.gif;type=image/gif")
+  -F "bukti=@$TMP_DIR/kos_bukti.gif;type=image/gif")
 cek "Bayar manual tagihan Desember" 201 "$KODE"
 
-KODE=$(curl -s -o /tmp/kos_sim.json -w "%{http_code}" -X POST "$BASE_URL/api/tagihan/simulator/bayar" \
+KODE=$(curl -s -o "$TMP_DIR/kos_sim.json" -w "%{http_code}" -X POST "$BASE_URL/api/tagihan/simulator/bayar" \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $TOKEN_BUDI" \
   -d '{"tagihan_id": 2}')
 cek "Simulator bayar" 201 "$KODE"
-ORDER_SIM=$(python3 -c "import json; print(json.load(open('/tmp/kos_sim.json'))['order_id'])")
+ORDER_SIM=$("$PYTHON" -c "import sys, json; print(json.load(sys.stdin)['order_id'])" < "$TMP_DIR/kos_sim.json")
 
 PAYLOAD="{\"order_id\": \"$ORDER_SIM\", \"status\": \"settlement\", \"transaction_id\": \"SIM-MANUAL1\"}"
-TANDA_TANGAN=$(printf '%s' "$PAYLOAD" | SIM_SECRET="$SIM_SECRET" python3 -c "import sys, hmac, hashlib, os; print('sha512=' + hmac.new(os.environ['SIM_SECRET'].encode(), sys.stdin.buffer.read(), hashlib.sha512).hexdigest())")
+TANDA_TANGAN=$(printf '%s' "$PAYLOAD" | SIM_SECRET="$SIM_SECRET" "$PYTHON" -c "import sys, hmac, hashlib, os; print('sha512=' + hmac.new(os.environ['SIM_SECRET'].encode(), sys.stdin.buffer.read(), hashlib.sha512).hexdigest())")
 KODE=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$BASE_URL/api/tagihan/simulator/webhook" \
   -H "Content-Type: application/json" \
   -H "X-Simulator-Signature: $TANDA_TANGAN" \

@@ -44,26 +44,32 @@ Token Tailwind ada di `static/css/input.css` dengan nama `primary`, `primary-dar
 
 Ketiga font dimuat dari Google Fonts di `templates/base.html`. Angka harga memakai angka tabular supaya kolom harga rata dengan rapi.
 
-## Ikon Font Awesome Jelly
+## Ikon Lucide
 
-Ikon memakai class `fa-jelly fa-regular` diikuti nama ikon. Jelly hanya tersedia di paket Pro+ Font Awesome yang berbayar. Ganti kit placeholder di `templates/base.html` dengan kit Pro+ milikmu supaya ikon tampil. Tanpa kit Pro+, ikon tidak tampil. Nama ikonnya sama dengan Font Awesome Free sehingga tinggal ganti kit-nya.
+Ikon memakai **Lucide** (gratis, lisensi ISC) yang dimuat lewat CDN UMD terpin `https://unpkg.com/lucide@1.94.0/dist/umd/lucide.min.js` di `templates/base.html`, menggunakan atribut `<i data-lucide="nama-ikon"></i>` lalu dirender oleh `lucide.createIcons()`.
 
-Daftar ikon per halaman.
+Daftar ikon terverifikasi (`lucide@1.94.0`):
 
-| Halaman | Ikon | Nama class |
-| --- | --- | --- |
-| Sidebar katalog | Rumah | fa-house |
-| Sidebar tagihan | Struk | fa-receipt |
-| Sidebar tiket | Tiket | fa-ticket |
-| Sidebar dashboard | Grafik | fa-chart-simple |
-| Sidebar dokumentasi | Buku | fa-book |
-| Katalog kosong | Tempat tidur | fa-bed |
-| Dashboard kamar | Tempat tidur | fa-bed |
-| Dashboard pemasukan | Dompet | fa-wallet |
-| Dashboard tagihan | Struk | fa-receipt |
-| Dashboard tiket | Tiket | fa-ticket |
-| Detail kamar | Kalender | fa-calendar-check |
-| Login dan keluar | Masuk dan keluar | fa-right-to-bracket dan fa-right-from-bracket |
+| Dipakai untuk | Nama ikon (`data-lucide`) |
+| --- | --- |
+| Navigasi Katalog Kamar, empty state katalog | `home` |
+| Navigasi Tagihan, KPI Tagihan Menunggu, empty state tagihan | `receipt` |
+| Navigasi Tiket Aduan, KPI Tiket Open, empty state tiket | `ticket` |
+| Gambar pengganti foto kamar, KPI Kamar Terisi | `bed-double` |
+| Tombol Ajukan Survei | `calendar-check` |
+| KPI Pemasukan Lunas | `wallet` |
+| Navigasi Dashboard | `chart-column` |
+| Navigasi Dokumentasi API | `book` |
+| Tombol Bayar Sekarang | `banknote` |
+| Tombol Keluar | `log-out` |
+| Tautan dan tombol Masuk | `log-in` |
+| Tombol Lihat Detail, Lihat Tagihan | `eye` |
+| Tautan Kembali ke Katalog | `arrow-left` |
+| Tombol Unduh CSV, Unduh PDF | `download` |
+| Tombol Simulasikan Berhasil, Terima verifikasi | `check` |
+| Tombol Simulasikan Gagal, Tolak verifikasi | `x` |
+| Tombol Unggah bukti transfer | `upload` |
+| Tombol Buat Tiket | `plus` |
 
 ## Komponen
 

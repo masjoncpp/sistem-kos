@@ -15,7 +15,7 @@
       <img src="{{ kamar.foto.url }}" alt="Foto Kamar {{ kamar.nomor }}" class="w-full h-44 object-cover">
     {% else %}
       <div class="w-full h-44 bg-teal-50 flex items-center justify-center">
-        <i class="fa-jelly fa-regular fa-bed text-5xl text-primary"></i>
+        <i data-lucide="bed-double" class="w-12 h-12 text-5xl text-primary"></i>
       </div>
     {% endif %}
     <div class="p-4">
@@ -30,14 +30,14 @@
       <p class="text-muted text-sm mt-1">{{ kamar.tipe }}</p>
       <p class="font-ui text-lg font-bold text-primary mt-2">Rp{{ kamar.harga_bulanan }}<span class="text-sm font-medium text-muted"> / bulan</span></p>
       <p class="text-sm text-muted mt-1">{{ kamar.fasilitas }}</p>
-      <a href="{% url 'detail_kamar' kamar.id %}" class="mt-4 inline-block w-full text-center font-ui font-semibold bg-accent hover:bg-amber-500 text-white px-4 py-2 rounded-xl">Lihat Detail</a>
+      <a href="{% url 'detail_kamar' kamar.id %}" class="mt-4 inline-flex items-center justify-center gap-2 w-full text-center font-ui font-semibold bg-accent hover:bg-amber-500 text-white px-4 py-2 rounded-xl"><i data-lucide="eye" class="w-4 h-4"></i> Lihat Detail</a>
     </div>
   </article>
   {% endfor %}
 </div>
 {% else %}
 <div class="bg-white rounded-2xl shadow-sm p-8 text-center mt-6">
-  <i class="fa-jelly fa-regular fa-house text-4xl text-primary"></i>
+  <i data-lucide="home" class="w-10 h-10 mx-auto text-4xl text-primary"></i>
   <p class="mt-3 text-muted">Belum ada kamar. Jalankan python manage.py seed_kos untuk mengisi data demo.</p>
 </div>
 {% endif %}

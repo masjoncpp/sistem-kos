@@ -26,6 +26,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/", kos_api.urls),
     path("", katalog, name="katalog"),
+    path("katalog/", katalog, name="katalog_alias"),
     path("kamar/<int:kamar_id>/", detail_kamar, name="detail_kamar"),
     path("dashboard/", dashboard_pemilik, name="dashboard_pemilik"),
     path("tagihan/", tagihan_page, name="tagihan_page"),

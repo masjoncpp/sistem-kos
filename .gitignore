@@ -12,3 +12,5 @@ htmlcov/
 media/
 *.pdf
 node_modules/
+/*.jpg
+sistem-kos/

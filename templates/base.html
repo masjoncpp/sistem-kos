@@ -5,15 +5,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Kost Bapak Sugiono{% endblock %}</title>
+  <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/output.css' %}">
-  <!-- Font Awesome Jelly hanya tersedia di paket Pro+.
-       Ganti XXXX dengan kit Pro+ milikmu. Tanpa kit Pro+,
-       ikon Jelly tidak tampil. Nama ikonnya sama dengan
-       Font Awesome Free sehingga tinggal ganti kit-nya. -->
-  <script src="https://kit.fontawesome.com/XXXX.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 <body class="bg-bg font-isi text-ink">
@@ -25,21 +21,21 @@
       </div>
       <nav class="flex-1 px-3 space-y-1 font-ui text-sm">
         <a href="{% url 'katalog' %}" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/10">
-          <i class="fa-jelly fa-regular fa-house w-5 text-center"></i> Katalog Kamar
+          <i data-lucide="home" class="w-5 h-5 shrink-0"></i> Katalog Kamar
         </a>
         <a href="{% url 'tagihan_page' %}" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/10">
-          <i class="fa-jelly fa-regular fa-receipt w-5 text-center"></i> Tagihan
+          <i data-lucide="receipt" class="w-5 h-5 shrink-0"></i> Tagihan
         </a>
         <a href="{% url 'tiket_page' %}" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/10">
-          <i class="fa-jelly fa-regular fa-ticket w-5 text-center"></i> Tiket Aduan
+          <i data-lucide="ticket" class="w-5 h-5 shrink-0"></i> Tiket Aduan
         </a>
         {% if user.is_authenticated and user.role != 'PENGHUNI' %}
         <a href="{% url 'dashboard_pemilik' %}" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/10">
-          <i class="fa-jelly fa-regular fa-chart-simple w-5 text-center"></i> Dashboard
+          <i data-lucide="chart-column" class="w-5 h-5 shrink-0"></i> Dashboard
         </a>
         {% endif %}
         <a href="/api/docs" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/10">
-          <i class="fa-jelly fa-regular fa-book w-5 text-center"></i> Dokumentasi API
+          <i data-lucide="book" class="w-5 h-5 shrink-0"></i> Dokumentasi API
         </a>
       </nav>
       <div class="px-5 py-4 border-t border-white/10 font-ui text-sm">
@@ -48,10 +44,10 @@
           <p class="text-teal-100 text-xs">{{ user.role }}</p>
           <form method="post" action="{% url 'logout' %}" class="mt-2">
             {% csrf_token %}
-            <button type="submit" class="text-amber-300 hover:text-amber-200">Keluar</button>
+            <button type="submit" class="inline-flex items-center gap-1.5 text-amber-300 hover:text-amber-200"><i data-lucide="log-out" class="w-4 h-4"></i> Keluar</button>
           </form>
         {% else %}
-          <a href="{% url 'login' %}" class="text-amber-300 hover:text-amber-200">Masuk</a>
+          <a href="{% url 'login' %}" class="inline-flex items-center gap-1.5 text-amber-300 hover:text-amber-200"><i data-lucide="log-in" class="w-4 h-4"></i> Masuk</a>
         {% endif %}
       </div>
     </aside>
@@ -60,5 +56,11 @@
     </main>
   </div>
   {% block scripts %}{% endblock %}
+  <script src="https://unpkg.com/lucide@1.94.0/dist/umd/lucide.min.js"></script>
+  <script>
+    if (typeof lucide !== "undefined") {
+      lucide.createIcons();
+    }
+  </script>
 </body>
 </html>

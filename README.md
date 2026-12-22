@@ -21,7 +21,7 @@ Aplikasi web untuk mengelola Kost Bapak Sugiono di Kota Semarang. Satu kos, sepu
 - Django templates dan Tailwind CSS v4 dalam satu codebase
 - Chart.js untuk grafik dashboard
 - ReportLab untuk ekspor PDF
-- Font Awesome Jelly untuk ikon dan Nunito, Plus Jakarta Sans, Inter untuk font
+- Lucide untuk ikon dan Nunito, Plus Jakarta Sans, Inter untuk font
 
 ## Cara menjalankan dengan Docker
 
@@ -104,9 +104,9 @@ playwright install chromium
 pytest tests/e2e/test_katalog.py
 ```
 
-## Catatan ikon Font Awesome Jelly
+## Catatan ikon Lucide
 
-Ikon Jelly hanya tersedia di paket Pro+ Font Awesome yang berbayar. File `templates/base.html` memuat kit placeholder `https://kit.fontawesome.com/XXXX.js`. Ganti XXXX dengan kit Pro+ milikmu supaya ikon tampil. Tanpa kit Pro+, ikon tidak tampil, tetapi nama ikonnya sama dengan Font Awesome Free sehingga tinggal ganti kit-nya tanpa mengubah template. Jangan menganggap Jelly gratis.
+Proyek ini memakai **Lucide** (gratis, lisensi ISC) yang dimuat lewat CDN UMD terpin `https://unpkg.com/lucide@1.94.0/dist/umd/lucide.min.js` di `templates/base.html`. Setiap ikon ditulis dengan `<i data-lucide="nama-ikon"></i>` dan diubah menjadi SVG oleh `lucide.createIcons()`.
 
 ## Catatan Tailwind CSS
 
