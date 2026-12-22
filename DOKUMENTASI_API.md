@@ -107,9 +107,10 @@ Halaman web tiket aduan (session auth + CSRF):
 
 | Endpoint | Metode | Akses | Keterangan |
 | --- | --- | --- | --- |
-| /api/laporan/rekap/ | GET | PEMILIK atau PENJAGA | Rekap JSON untuk dashboard |
-| /laporan/rekap.pdf | GET | PEMILIK atau PENJAGA | Unduh rekap PDF, butuh login web |
-| /laporan/rekap.csv | GET | PEMILIK atau PENJAGA | Unduh rekap CSV, butuh login web |
+| /api/laporan/rekap/ | GET | PEMILIK atau PENJAGA | Rekap JSON untuk dashboard. Query opsional: `periode` (`YYYY-MM`) |
+| /laporan/rekap/ | GET | PEMILIK atau PENJAGA | Halaman web rekap bulanan per periode, butuh login web |
+| /laporan/rekap.pdf | GET | PEMILIK atau PENJAGA | Unduh rekap PDF ReportLab (query opsional `periode=YYYY-MM`), butuh login web |
+| /laporan/rekap.csv | GET | PEMILIK atau PENJAGA | Unduh rekap CSV (query opsional `periode=YYYY-MM`), butuh login web |
 
 ## Kode status yang dipakai
 
