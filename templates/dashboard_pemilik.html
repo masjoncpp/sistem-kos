@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Dashboard | Kost Bapak Sugiono{% endblock %}
+
+{% block content %}
+<h1 class="font-judul text-3xl font-extrabold">Dashboard Pemilik</h1>
+<p class="text-muted mt-1">Ringkasan Kost Bapak Sugiono per {{ rekap.tanggal }}.</p>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+  <div class="bg-white rounded-2xl shadow-sm p-4 border border-slate-100">
+    <p class="font-ui text-sm text-muted flex items-center gap-2"><i data-lucide="bed-double" class="w-4 h-4 text-primary"></i> Kamar Terisi</p>
+    <p class="font-judul text-3xl font-extrabold mt-1">{{ rekap.kamar_terisi }}<span class="text-lg text-muted"> / {{ rekap.total_kamar }}</span></p>
+  </div>
+  <div class="bg-white rounded-2xl shadow-sm p-4 border border-slate-100">
+    <p class="font-ui text-sm text-muted flex items-center gap-2"><i data-lucide="wallet" class="w-4 h-4 text-primary"></i> Pemasukan Lunas</p>
+    <p class="font-judul text-3xl font-extrabold mt-1">Rp{{ rekap.pemasukan }}</p>
+  </div>
+  <div class="bg-white rounded-2xl shadow-sm p-4 border border-slate-100">
+    <p class="font-ui text-sm text-muted flex items-center gap-2"><i data-lucide="receipt" class="w-4 h-4 text-primary"></i> Tagihan Menunggu</p>
+    <p class="font-judul text-3xl font-extrabold mt-1">{{ rekap.tagihan_menunggu }}</p>
+  </div>
+  <div class="bg-white rounded-2xl shadow-sm p-4 border border-slate-100">
+    <p class="font-ui text-sm text-muted flex items-center gap-2"><i data-lucide="ticket" class="w-4 h-4 text-primary"></i> Tiket Open</p>
+    <p class="font-judul text-3xl font-extrabold mt-1">{{ rekap.tiket_per_status.Open|default:0 }}</p>
+  </div>
+</div>
+
+<div class="bg-white rounded-2xl shadow-sm p-5 border border-slate-100 mt-5">
+  <div class="flex items-center justify-between flex-wrap gap-2">
+    <h2 class="font-ui text-lg font-bold">Pemasukan per Bulan</h2>
+    <div class="flex gap-2">
+      <a href="{% url 'rekap_pdf' %}" class="inline-flex items-center gap-1.5 font-ui text-sm font-semibold bg-primary text-white px-3 py-2 rounded-lg"><i data-lucide="download" class="w-4 h-4"></i> Unduh PDF</a>
+      <a href="{% url 'rekap_csv' %}" class="inline-flex items-center gap-1.5 font-ui text-sm font-semibold bg-white border border-slate-200 px-3 py-2 rounded-lg"><i data-lucide="download" class="w-4 h-4"></i> Unduh CSV</a>
+    </div>
+  </div>
+  <div class="h-64 mt-4"><canvas id="grafik-pemasukan"></canvas></div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-5">
+  <div class="bg-white rounded-2xl shadow-sm p-5 border border-slate-100">
+    <h2 class="font-ui text-lg font-bold">Pembayaran Terbaru</h2>
+    <table class="w-full text-sm mt-3">
+      <thead>
+        <tr class="text-left text-muted border-b">
+          <th class="py-2 font-ui">Order</th>
+          <th class="py-2 font-ui">Penghuni</th>
+          <th class="py-2 font-ui">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for bayar in pembayaran_terbaru %}
+        <tr class="border-b last:border-0">
+          <td class="py-2">{{ bayar.order_id }}</td>
+          <td class="py-2">{{ bayar.tagihan.penghuni.username }}</td>
+          <td class="py-2">
+            {% if bayar.status == "Lunas" %}<span class="text-lunas font-semibold">{{ bayar.status }}</span>
+            {% elif bayar.status == "Ditolak" or bayar.status == "Gagal" %}<span class="text-terlambat font-semibold">{{ bayar.status }}</span>
+            {% else %}<span class="text-menunggu font-semibold">{{ bayar.status }}</span>{% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3" class="py-3 text-muted">Belum ada pembayaran.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="bg-white rounded-2xl shadow-sm p-5 border border-slate-100">
+    <h2 class="font-ui text-lg font-bold">Tiket Terbaru</h2>
+    <table class="w-full text-sm mt-3">
+      <thead>
+        <tr class="text-left text-muted border-b">
+          <th class="py-2 font-ui">Nomor</th>
+          <th class="py-2 font-ui">Judul</th>
+          <th class="py-2 font-ui">Prioritas</th>
+          <th class="py-2 font-ui">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tiket in tiket_terbaru %}
+        <tr class="border-b last:border-0">
+          <td class="py-2">{{ tiket.nomor }}</td>
+          <td class="py-2">{{ tiket.judul }}</td>
+          <td class="py-2">
+            {% if tiket.prioritas == "Tinggi" %}<span class="text-terlambat font-semibold">{{ tiket.prioritas }}</span>
+            {% elif tiket.prioritas == "Sedang" %}<span class="text-menunggu font-semibold">{{ tiket.prioritas }}</span>
+            {% else %}<span class="text-rendah font-semibold">{{ tiket.prioritas }}</span>{% endif %}
+          </td>
+          <td class="py-2">{{ tiket.status }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="py-3 text-muted">Belum ada tiket.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.KOS_GRAFIK = {{ grafik_pemasukan|safe }};
+</script>
+<script src="{% static 'js/charts.js' %}"></script>
+{% endblock %}

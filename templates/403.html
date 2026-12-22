@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Tidak Diizinkan | Kost Bapak Sugiono{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-2xl shadow-sm p-8 text-center mt-10">
+  <h1 class="font-judul text-2xl font-extrabold">Tidak Diizinkan</h1>
+  <p class="text-muted mt-2">Halaman ini hanya boleh dibuka pemilik atau penjaga.</p>
+  <a href="{% url 'katalog' %}" class="inline-flex items-center gap-1.5 mt-4 font-ui font-semibold bg-primary text-white px-4 py-2 rounded-lg"><i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali ke Katalog</a>
+</div>
+{% endblock %}

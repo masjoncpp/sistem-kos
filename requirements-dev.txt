@@ -1,0 +1,6 @@
+# Dependensi pengembangan dan pengujian end to end.
+# Playwright dipakai untuk test browser di tests/e2e.
+# Pasang dengan pip install -r requirements-dev.txt lalu jalankan
+# playwright install chromium satu kali.
+playwright>=1.40,<2.0
+pytest>=8.0,<9.0

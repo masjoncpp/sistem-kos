@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Kamar {{ kamar.nomor }} | Kost Bapak Sugiono{% endblock %}
+
+{% block content %}
+<a href="{% url 'katalog' %}" class="inline-flex items-center gap-1.5 font-ui text-sm text-primary hover:underline"><i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali ke katalog</a>
+<div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden mt-4">
+  {% if kamar.foto %}
+    <img src="{{ kamar.foto.url }}" alt="Foto Kamar {{ kamar.nomor }}" class="w-full h-72 object-cover">
+  {% else %}
+    <div class="w-full h-72 bg-teal-50 flex items-center justify-center">
+      <i data-lucide="bed-double" class="w-16 h-16 text-7xl text-primary"></i>
+    </div>
+  {% endif %}
+  <div class="p-6">
+    <div class="flex items-center justify-between flex-wrap gap-2">
+      <h1 class="font-judul text-3xl font-extrabold">Kamar {{ kamar.nomor }}</h1>
+      {% if kamar.status == "Terisi" %}
+        <span class="text-xs font-ui font-semibold px-3 py-1 rounded-full bg-red-50 text-terlambat">Terisi</span>
+      {% else %}
+        <span class="text-xs font-ui font-semibold px-3 py-1 rounded-full bg-green-50 text-lunas">Kosong</span>
+      {% endif %}
+    </div>
+    <p class="font-ui text-2xl font-bold text-primary mt-3">Rp{{ kamar.harga_bulanan }}<span class="text-base font-medium text-muted"> / bulan</span></p>
+    <p class="text-muted text-sm mt-1">Bayar awal 3 bulan (Rp1.650.000), selanjutnya bulanan.</p>
+    {% if kamar.deskripsi %}
+      <p class="mt-4">{{ kamar.deskripsi }}</p>
+    {% endif %}
+    <h2 class="font-ui text-lg font-bold mt-6">Fasilitas</h2>
+    <ul class="mt-2 flex flex-wrap gap-2">
+      {% for item in kamar.daftar_fasilitas %}
+        <li class="font-ui text-sm px-3 py-1 rounded-full bg-teal-50 text-primary-dark">{{ item }}</li>
+      {% empty %}
+        <li class="text-muted text-sm">Fasilitas belum ditulis.</li>
+      {% endfor %}
+    </ul>
+    {% if kamar.status == "Kosong" %}
+      {% if user.is_authenticated %}
+        <button onclick="document.getElementById('form-survei').classList.toggle('hidden')" class="mt-6 inline-flex items-center gap-2 font-ui font-bold bg-accent hover:bg-amber-500 text-white px-5 py-3 rounded-xl">
+          <i data-lucide="calendar-check" class="w-5 h-5"></i> Ajukan Survei
+        </button>
+        <form id="form-survei" method="post" action="/api/kamar/booking" class="hidden mt-4 bg-bg rounded-xl p-4">
+          {% csrf_token %}
+          <p class="text-sm text-muted">Isi formulir ini, lalu pemilik atau penjaga akan mengonfirmasi paling lambat 24 jam.</p>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}" class="mt-6 inline-flex items-center gap-2 font-ui font-bold bg-accent hover:bg-amber-500 text-white px-5 py-3 rounded-xl">
+          <i data-lucide="calendar-check" class="w-5 h-5"></i> Ajukan Survei
+        </a>
+        <p class="text-sm text-muted mt-2">Masuk dulu untuk mengajukan survei kamar.</p>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
