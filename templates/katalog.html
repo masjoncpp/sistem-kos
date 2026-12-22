@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Katalog Kamar | Kost Bapak Sugiono{% endblock %}
+
+{% block content %}
+<h1 class="font-judul text-3xl font-extrabold">Katalog Kamar</h1>
+<p class="text-muted mt-1">Sepuluh kamar Kost Bapak Sugiono, tarif Rp550.000 per bulan.</p>
+
+{% if kamar_list %}
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-6">
+  {% for kamar in kamar_list %}
+  <article class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+    {% if kamar.foto %}
+      <img src="{{ kamar.foto.url }}" alt="Foto Kamar {{ kamar.nomor }}" class="w-full h-44 object-cover">
+    {% else %}
+      <div class="w-full h-44 bg-teal-50 flex items-center justify-center">
+        <i class="fa-jelly fa-regular fa-bed text-5xl text-primary"></i>
+      </div>
+    {% endif %}
+    <div class="p-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-ui text-lg font-bold">Kamar {{ kamar.nomor }}</h2>
+        {% if kamar.status == "Terisi" %}
+          <span class="text-xs font-ui font-semibold px-2 py-1 rounded-full bg-red-50 text-terlambat">Terisi</span>
+        {% else %}
+          <span class="text-xs font-ui font-semibold px-2 py-1 rounded-full bg-green-50 text-lunas">Kosong</span>
+        {% endif %}
+      </div>
+      <p class="text-muted text-sm mt-1">{{ kamar.tipe }}</p>
+      <p class="font-ui text-lg font-bold text-primary mt-2">Rp{{ kamar.harga_bulanan }}<span class="text-sm font-medium text-muted"> / bulan</span></p>
+      <p class="text-sm text-muted mt-1">{{ kamar.fasilitas }}</p>
+      <a href="{% url 'detail_kamar' kamar.id %}" class="mt-4 inline-block w-full text-center font-ui font-semibold bg-accent hover:bg-amber-500 text-white px-4 py-2 rounded-xl">Lihat Detail</a>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="bg-white rounded-2xl shadow-sm p-8 text-center mt-6">
+  <i class="fa-jelly fa-regular fa-house text-4xl text-primary"></i>
+  <p class="mt-3 text-muted">Belum ada kamar. Jalankan python manage.py seed_kos untuk mengisi data demo.</p>
+</div>
+{% endif %}
+{% endblock %}

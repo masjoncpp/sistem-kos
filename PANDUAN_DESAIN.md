@@ -1,0 +1,90 @@
+# Panduan Desain Kost Bapak Sugiono
+
+Panduan ini mengunci tampilan Sistem Informasi Pengelolaan Rumah Kos supaya semua halaman konsisten. Referensi utama adalah dashboard Nexora CRM untuk dashboard pemilik, grid Room Daddy untuk katalog, dan alur Homely untuk katalog di ponsel.
+
+## Palet warna
+
+| Nama | Kode hex | Pemakaian |
+| --- | --- | --- |
+| Teal primer | #0D9488 | Tombol utama, tautan, dan aksen |
+| Teal gelap | #0F766E | Sidebar dan footer |
+| Amber | #F59E0B | Aksi utama, yaitu Booking Survei dan Bayar Sekarang |
+| Latar | #F8FAFC | Latar halaman |
+| Kartu | #FFFFFF | Kartu, tabel, dan panel |
+| Teks utama | #0F172A | Judul dan isi penting |
+| Teks sekunder | #64748B | Keterangan dan label kecil |
+
+Token Tailwind ada di `static/css/input.css` dengan nama `primary`, `primary-dark`, `accent`, `bg`, `ink`, `muted`, `lunas`, `menunggu`, `terlambat`, dan `rendah`.
+
+## Warna status
+
+| Status | Warna | Kode hex |
+| --- | --- | --- |
+| Lunas | Hijau | #16A34A |
+| Menunggu | Amber | #D97706 |
+| Menunggu Verifikasi | Amber | #D97706 |
+| Terlambat | Merah | #DC2626 |
+| Ditolak atau Gagal | Merah | #DC2626 |
+
+## Prioritas tiket
+
+| Prioritas | Warna | Kode hex |
+| --- | --- | --- |
+| Tinggi | Merah | #DC2626 |
+| Sedang | Amber | #D97706 |
+| Rendah | Biru | #2563EB |
+
+## Font
+
+| Font | Peran |
+| --- | --- |
+| Nunito, tebal 700 dan 800 | Judul besar, judul halaman, dan judul kartu kamar |
+| Plus Jakarta Sans, tebal 500 sampai 700 | Judul antarmuka, label, tombol, dan navigasi |
+| Inter, tebal 400 sampai 600 | Isi paragraf, tabel, dan formulir |
+
+Ketiga font dimuat dari Google Fonts di `templates/base.html`. Angka harga memakai angka tabular supaya kolom harga rata dengan rapi.
+
+## Ikon Font Awesome Jelly
+
+Ikon memakai class `fa-jelly fa-regular` diikuti nama ikon. Jelly hanya tersedia di paket Pro+ Font Awesome yang berbayar. Ganti kit placeholder di `templates/base.html` dengan kit Pro+ milikmu supaya ikon tampil. Tanpa kit Pro+, ikon tidak tampil. Nama ikonnya sama dengan Font Awesome Free sehingga tinggal ganti kit-nya.
+
+Daftar ikon per halaman.
+
+| Halaman | Ikon | Nama class |
+| --- | --- | --- |
+| Sidebar katalog | Rumah | fa-house |
+| Sidebar tagihan | Struk | fa-receipt |
+| Sidebar tiket | Tiket | fa-ticket |
+| Sidebar dashboard | Grafik | fa-chart-simple |
+| Sidebar dokumentasi | Buku | fa-book |
+| Katalog kosong | Tempat tidur | fa-bed |
+| Dashboard kamar | Tempat tidur | fa-bed |
+| Dashboard pemasukan | Dompet | fa-wallet |
+| Dashboard tagihan | Struk | fa-receipt |
+| Dashboard tiket | Tiket | fa-ticket |
+| Detail kamar | Kalender | fa-calendar-check |
+| Login dan keluar | Masuk dan keluar | fa-right-to-bracket dan fa-right-from-bracket |
+
+## Komponen
+
+### Kartu kamar
+
+Foto di atas, lalu nomor kamar, tipe, harga Rp550.000 per bulan, fasilitas, dan tombol Lihat Detail warna amber. Badge Kosong hijau dan badge Terisi merah di sudut kanan atas kartu.
+
+### Badge status
+
+Badge berbentuk pil kecil dengan teks tebal ukuran kecil. Latar badge memakai warna status yang sangat muda, contoh hijau muda untuk Lunas dan merah muda untuk Terlambat.
+
+### Tombol
+
+- Tombol utama teal untuk Masuk dan Unduh PDF
+- Tombol amber untuk Booking Survei dan Bayar Sekarang
+- Tombol putih berbingkai untuk aksi sekunder seperti Unduh CSV dan Simulasikan Gagal
+
+### Tabel
+
+Judul kolom memakai Plus Jakarta Sans tebal ukuran kecil warna teks sekunder. Baris dipisah garis tipis. Status memakai badge, bukan teks polos.
+
+### Dashboard pemilik
+
+Empat kartu KPI di baris atas, grafik garis pemasukan per bulan di bawahnya, lalu dua tabel berdampingan berisi pembayaran terbaru dan tiket terbaru. Grafik memakai Chart.js dengan warna garis teal primer.

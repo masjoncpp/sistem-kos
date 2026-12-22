@@ -1,0 +1,14 @@
+db.sqlite3
+verify.sqlite3
+verify_test.sqlite3
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+media/
+*.pdf
+node_modules/
