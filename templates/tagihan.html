@@ -10,8 +10,8 @@
 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
   <div>
     <p class="section-kicker">Keuangan &amp; Pembayaran &middot; Periode {{ periode_ini }}</p>
-    <h1 class="font-judul text-3xl sm:text-4xl font-extrabold text-ink mt-1">Tagihan</h1>
-    <p class="text-muted text-sm sm:text-base mt-1">Tagihan sewa Rp550.000 per bulan. Bayar manual dengan bukti transfer atau lewat simulator gateway.</p>
+    <h1 class="font-judul text-3xl sm:text-4xl font-extrabold tracking-tight text-ink mt-1">Tagihan</h1>
+    <p class="font-body text-muted text-base leading-relaxed mt-1">Tagihan sewa Rp550.000 per bulan. Bayar manual dengan bukti transfer atau lewat simulator gateway.</p>
   </div>
   {% if is_pengelola_user %}
   <a href="{% url 'rekap_bulanan' %}" class="whitespace-nowrap shrink-0 self-start sm:self-auto inline-flex items-center gap-1.5 font-ui text-xs sm:text-sm font-bold bg-white hover:bg-teal-50 border border-slate-200 text-primary-dark px-4 py-2.5 rounded-xl shadow-xs transition-colors">
@@ -25,7 +25,7 @@
     <div class="flex items-start justify-between gap-3">
       <div>
         <p class="section-kicker text-lunas">Lunas &middot; {{ periode_ini }}</p>
-        <p id="ringkasan-lunas-nominal" class="font-judul text-2xl sm:text-3xl font-extrabold text-ink mt-1.5 leading-none">Rp0</p>
+        <p id="ringkasan-lunas-nominal" class="font-ui text-2xl sm:text-3xl font-extrabold text-ink mt-1.5 leading-none">Rp0</p>
       </div>
       <span class="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-lunas flex items-center justify-center shrink-0">
         <i data-lucide="check" class="w-5 h-5"></i>
@@ -41,7 +41,7 @@
     <div class="flex items-start justify-between gap-3">
       <div>
         <p class="section-kicker text-menunggu">Menunggu &middot; {{ periode_ini }}</p>
-        <p id="ringkasan-menunggu-nominal" class="font-judul text-2xl sm:text-3xl font-extrabold text-ink mt-1.5 leading-none">Rp0</p>
+        <p id="ringkasan-menunggu-nominal" class="font-ui text-2xl sm:text-3xl font-extrabold text-ink mt-1.5 leading-none">Rp0</p>
       </div>
       <span class="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-200/80 text-menunggu flex items-center justify-center shrink-0">
         <i data-lucide="clock" class="w-5 h-5"></i>
@@ -57,7 +57,7 @@
     <div class="flex items-start justify-between gap-3">
       <div>
         <p class="section-kicker text-terlambat">Terlambat &middot; {{ periode_ini }}</p>
-        <p id="ringkasan-terlambat-nominal" class="font-judul text-2xl sm:text-3xl font-extrabold text-ink mt-1.5 leading-none">Rp0</p>
+        <p id="ringkasan-terlambat-nominal" class="font-ui text-2xl sm:text-3xl font-extrabold text-ink mt-1.5 leading-none">Rp0</p>
       </div>
       <span class="w-11 h-11 rounded-2xl bg-red-50 border border-red-200/80 text-terlambat flex items-center justify-center shrink-0">
         <i data-lucide="triangle-alert" class="w-5 h-5"></i>
@@ -97,7 +97,7 @@
         {% for tagihan in tagihan_list %}
         {% with tx_akhir=tagihan.transaksi.all.0 %}
         <tr data-tagihan-row data-periode="{{ tagihan.periode }}" data-status="{{ tagihan.status }}" data-jumlah="{{ tagihan.jumlah }}" class="{% if tagihan.status == 'Terlambat' %}bg-red-50/75 hover:bg-red-50 border-l-4 border-l-terlambat{% else %}odd:bg-white even:bg-slate-50/50 hover:bg-teal-50/40{% endif %} transition-colors">
-          <td class="py-3 px-4 whitespace-nowrap font-ui font-bold {% if tagihan.status == 'Terlambat' %}text-terlambat{% else %}text-ink{% endif %}">
+          <td class="py-3 px-4 whitespace-nowrap font-ui font-extrabold {% if tagihan.status == 'Terlambat' %}text-terlambat{% else %}text-ink{% endif %}">
             {{ tagihan.periode }}
           </td>
           <td class="py-3 px-4 whitespace-nowrap">
@@ -116,7 +116,7 @@
               <span class="text-xs text-muted">Belum dibayar</span>
             {% endif %}
           </td>
-          <td class="py-3 px-4 whitespace-nowrap font-ui font-bold {% if tagihan.status == 'Terlambat' %}text-terlambat{% else %}text-ink{% endif %}">
+          <td class="py-3 px-4 whitespace-nowrap font-ui font-extrabold {% if tagihan.status == 'Terlambat' %}text-terlambat{% else %}text-ink{% endif %}">
             {{ tagihan.jumlah|rupiah }}
           </td>
           <td class="py-3 px-4 whitespace-nowrap text-xs font-ui {% if tagihan.status == 'Terlambat' %}text-terlambat font-bold{% else %}text-slate-600{% endif %}">
@@ -217,7 +217,7 @@
         {% endif %}
       </div>
       <div class="mt-3 flex items-center justify-between gap-2">
-        <p class="font-judul text-xl font-extrabold {% if tagihan.status == 'Terlambat' %}text-terlambat{% else %}text-primary{% endif %}">{{ tagihan.jumlah|rupiah }}</p>
+        <p class="font-ui text-xl font-extrabold {% if tagihan.status == 'Terlambat' %}text-terlambat{% else %}text-primary{% endif %}">{{ tagihan.jumlah|rupiah }}</p>
         {% if tx_akhir %}
           <span class="inline-flex items-center gap-1.5 text-xs font-ui font-medium text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">
             <i data-lucide="{% if tx_akhir.metode == 'SIMULATOR' %}banknote{% elif tx_akhir.metode == 'MANUAL_QRIS' %}wallet{% else %}receipt{% endif %}" class="w-3.5 h-3.5 text-primary"></i>

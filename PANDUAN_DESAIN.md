@@ -36,13 +36,20 @@ Token Tailwind ada di `static/css/input.css` dengan nama `primary`, `primary-dar
 
 ## Font
 
-| Font | Peran |
-| --- | --- |
-| Nunito, tebal 700 dan 800 | Judul besar, judul halaman, dan judul kartu kamar |
-| Plus Jakarta Sans, tebal 500 sampai 700 | Judul antarmuka, label, tombol, dan navigasi |
-| Inter, tebal 400 sampai 600 | Isi paragraf, tabel, dan formulir |
+| Token Tailwind | Font & bobot | Peran |
+| --- | --- | --- |
+| `font-judul` | Plus Jakarta Sans, tebal 700 dan 800 (fallback: Nunito) | Judul hero, judul halaman, dan judul kartu |
+| `font-ui` | Plus Jakarta Sans, tebal 600, 700, dan 800 (fallback: Nunito) | Label, tombol, navigasi, kicker seksi, angka KPI, total, dan harga |
+| `font-body` | Inter, tebal 400, 500, dan 600 | Paragraf, deskripsi, formulir, dan isi tabel |
 
-Ketiga font dimuat dari Google Fonts di `templates/base.html`. Angka harga memakai angka tabular supaya kolom harga rata dengan rapi.
+Ketiga famili font tetap dimuat dari Google Fonts di `templates/base.html` dengan Plus Jakarta Sans (bobot 500–800) sebagai tulang punggung judul, UI, serta angka penting, Inter (bobot 400–600) untuk teks isi, dan Nunito hanya sebagai fallback di stack font.
+
+Skala tipografi utama:
+- Judul hero: `font-judul text-5xl lg:text-6xl font-extrabold tracking-tight`
+- Judul halaman: `font-judul text-3xl sm:text-4xl font-extrabold tracking-tight`
+- Kicker seksi: `.section-kicker` (`font-ui text-xs font-bold uppercase tracking-widest`)
+- Teks isi: `font-body text-base leading-relaxed`
+- Angka penting (harga, KPI, total): `font-ui font-extrabold` dengan angka tabular (`font-feature-settings: "tnum" 1`) supaya kolom angka dan harga rata dengan rapi.
 
 ## Ikon Lucide
 

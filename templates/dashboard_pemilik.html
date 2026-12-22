@@ -7,8 +7,8 @@
 <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
   <div>
     <p class="section-kicker">Ringkasan Eksekutif &middot; {{ rekap.tanggal }}</p>
-    <h1 class="font-judul text-3xl sm:text-4xl font-extrabold text-ink mt-1 leading-tight">Dashboard Pemilik</h1>
-    <p class="text-muted text-sm sm:text-base mt-1">Ringkasan operasional dan keuangan Kost Bapak Sugiono per {{ rekap.tanggal }}.</p>
+    <h1 class="font-judul text-3xl sm:text-4xl font-extrabold tracking-tight text-ink mt-1 leading-tight">Dashboard Pemilik</h1>
+    <p class="font-body text-muted text-base leading-relaxed mt-1">Ringkasan operasional dan keuangan Kost Bapak Sugiono per {{ rekap.tanggal }}.</p>
   </div>
   <div class="flex flex-wrap items-center gap-2 shrink-0">
     <a href="{% url 'rekap_bulanan' %}" class="whitespace-nowrap inline-flex items-center gap-1.5 font-ui text-xs sm:text-sm font-semibold bg-white hover:bg-teal-50/70 border border-slate-200/90 text-ink px-3.5 py-2.5 rounded-xl shadow-xs transition-colors">
@@ -47,7 +47,7 @@
     <div class="flex items-start justify-between gap-3">
       <div class="min-w-0">
         <p class="section-kicker">Pemasukan Bulan Ini</p>
-        <p class="font-judul text-2xl sm:text-3xl font-extrabold text-ink mt-2 tracking-tight leading-none">{{ rekap.pemasukan_bulan_berjalan|rupiah }}</p>
+        <p class="font-ui text-2xl sm:text-3xl font-extrabold text-ink mt-2 tracking-tight leading-none">{{ rekap.pemasukan_bulan_berjalan|rupiah }}</p>
       </div>
       <span class="w-11 h-11 rounded-2xl bg-teal-50 border border-teal-200/70 text-primary flex items-center justify-center shrink-0 shadow-xs">
         <i data-lucide="wallet" class="w-5 h-5"></i>
@@ -63,7 +63,7 @@
     <div class="flex items-start justify-between gap-3">
       <div class="min-w-0">
         <p class="section-kicker">Tagihan Belum Lunas</p>
-        <p class="font-judul text-3xl sm:text-4xl font-extrabold mt-2 tracking-tight leading-none {% if rekap.tagihan_terlambat > 0 %}text-terlambat{% else %}text-ink{% endif %}">{{ rekap.tagihan_menunggu }}</p>
+        <p class="font-ui text-3xl sm:text-4xl font-extrabold mt-2 tracking-tight leading-none {% if rekap.tagihan_terlambat > 0 %}text-terlambat{% else %}text-ink{% endif %}">{{ rekap.tagihan_menunggu }}</p>
       </div>
       <span class="w-11 h-11 rounded-2xl {% if rekap.tagihan_terlambat > 0 %}bg-red-50 border-red-200/80 text-terlambat{% elif rekap.tagihan_menunggu > 0 %}bg-amber-50 border-amber-200/80 text-menunggu{% else %}bg-emerald-50 border-emerald-200/80 text-lunas{% endif %} border flex items-center justify-center shrink-0 shadow-xs">
         <i data-lucide="receipt" class="w-5 h-5"></i>
@@ -87,7 +87,7 @@
     <div class="flex items-start justify-between gap-3">
       <div class="min-w-0">
         <p class="section-kicker">Kamar Terisi</p>
-        <p class="font-judul text-3xl sm:text-4xl font-extrabold text-ink mt-2 tracking-tight leading-none">
+        <p class="font-ui text-3xl sm:text-4xl font-extrabold text-ink mt-2 tracking-tight leading-none">
           {{ rekap.kamar_terisi }}<span class="text-lg sm:text-xl font-bold text-muted"> / {{ rekap.total_kamar }}</span>
         </p>
       </div>
@@ -105,7 +105,7 @@
     <div class="flex items-start justify-between gap-3">
       <div class="min-w-0">
         <p class="section-kicker">Tiket Open</p>
-        <p class="font-judul text-3xl sm:text-4xl font-extrabold mt-2 tracking-tight leading-none {% if rekap.tiket_lewat_sla > 0 %}text-terlambat{% else %}text-ink{% endif %}">{{ rekap.tiket_open }}</p>
+        <p class="font-ui text-3xl sm:text-4xl font-extrabold mt-2 tracking-tight leading-none {% if rekap.tiket_lewat_sla > 0 %}text-terlambat{% else %}text-ink{% endif %}">{{ rekap.tiket_open }}</p>
       </div>
       <span class="w-11 h-11 rounded-2xl {% if rekap.tiket_lewat_sla > 0 %}bg-red-50 border-red-200/80 text-terlambat{% else %}bg-blue-50 border-blue-200/80 text-rendah{% endif %} border flex items-center justify-center shrink-0 shadow-xs">
         <i data-lucide="ticket" class="w-5 h-5"></i>
@@ -163,7 +163,7 @@
         <div class="flex items-center gap-1.5 text-primary-dark font-bold">
           <span class="w-2.5 h-2.5 rounded-full bg-primary shrink-0"></span> Terisi
         </div>
-        <p class="font-judul text-lg font-extrabold text-ink mt-1 leading-none">
+        <p class="font-ui text-lg font-extrabold text-ink mt-1 leading-none">
           {{ rekap.kamar_terisi }} <span class="font-ui text-xs font-semibold text-primary">({{ rekap.okupansi_persen_teks }})</span>
         </p>
       </div>
@@ -171,7 +171,7 @@
         <div class="flex items-center gap-1.5 text-slate-600 font-bold">
           <span class="w-2.5 h-2.5 rounded-full bg-slate-300 shrink-0"></span> Kosong
         </div>
-        <p class="font-judul text-lg font-extrabold text-ink mt-1 leading-none">
+        <p class="font-ui text-lg font-extrabold text-ink mt-1 leading-none">
           {{ rekap.kamar_kosong }} <span class="font-ui text-xs font-semibold text-muted">({{ rekap.kosong_persen_teks }})</span>
         </p>
       </div>

@@ -321,7 +321,7 @@
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
 
-        ctx.font = '800 28px "Nunito", "Plus Jakarta Sans", sans-serif';
+        ctx.font = '800 28px "Plus Jakarta Sans", "Nunito", sans-serif';
         ctx.fillStyle = "#0f172a";
         ctx.fillText(terisi + "/" + total, tengahX, tengahY - 7);
 

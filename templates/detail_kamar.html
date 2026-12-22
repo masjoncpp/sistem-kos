@@ -47,7 +47,7 @@
         <p class="section-kicker">Detail Hunian</p>
         <div class="flex items-start justify-between flex-wrap gap-3 mt-1">
           <div>
-            <h1 class="font-judul text-3xl sm:text-4xl font-extrabold text-ink leading-tight">Kamar {{ kamar.nomor }}</h1>
+            <h1 class="font-judul text-3xl sm:text-4xl font-extrabold tracking-tight text-ink leading-tight">Kamar {{ kamar.nomor }}</h1>
             <p class="text-muted text-sm mt-1">Kost Bapak Sugiono &middot; Kota Semarang</p>
           </div>
         </div>
@@ -59,7 +59,7 @@
           </div>
           <div class="rounded-2xl bg-teal-50/70 border border-teal-100 p-3">
             <p class="section-kicker text-primary-dark">Tarif / Bulan</p>
-            <p class="font-ui text-sm sm:text-base font-bold text-primary-dark mt-0.5">{{ kamar.harga_bulanan|rupiah }}</p>
+            <p class="font-ui text-sm sm:text-base font-extrabold text-primary-dark mt-0.5">{{ kamar.harga_bulanan|rupiah }}</p>
           </div>
           <div class="rounded-2xl {% if kamar.status == 'Terisi' %}bg-red-50/70 border-red-100{% else %}bg-emerald-50/70 border-emerald-100{% endif %} border p-3">
             <p class="section-kicker">Status</p>
@@ -136,7 +136,7 @@
     <div class="card-elevated {% if kamar.status == 'Kosong' %}card-accent-amber{% else %}card-accent-teal{% endif %} rounded-3xl p-5 sm:p-6">
       <p class="section-kicker">Ringkasan Tarif</p>
       <div class="mt-2 flex items-baseline gap-1.5">
-        <p class="font-judul text-3xl sm:text-4xl font-extrabold text-primary tracking-tight">{{ kamar.harga_bulanan|rupiah }}</p>
+        <p class="font-ui text-3xl sm:text-4xl font-extrabold text-primary tracking-tight">{{ kamar.harga_bulanan|rupiah }}</p>
         <span class="font-ui text-sm font-semibold text-muted">/ bulan</span>
       </div>
 
