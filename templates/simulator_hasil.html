@@ -3,10 +3,18 @@
 {% block title %}Hasil Simulasi | Kost Bapak Sugiono{% endblock %}
 
 {% block content %}
-<div class="max-w-md mx-auto bg-white rounded-2xl shadow-sm border border-slate-100 p-6 mt-6 sm:mt-10 text-center">
-  <h1 class="font-judul text-2xl font-extrabold">Hasil Simulasi</h1>
-  <p class="mt-3 text-sm">Order: <strong>{{ transaksi.order_id }}</strong></p>
-  <p class="mt-1 text-sm">Webhook menjawab HTTP {{ kode }}: {{ isi.detail }}</p>
-  <a href="{% url 'tagihan_page' %}" class="inline-flex items-center gap-1.5 mt-5 font-ui text-sm font-semibold bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-xl"><i data-lucide="eye" class="w-4 h-4"></i> Lihat Tagihan</a>
+<div class="max-w-md mx-auto neu-card {% if berhasil %}card-accent-green{% else %}card-accent-red{% endif %} rounded-3xl p-6 sm:p-8 mt-4 sm:mt-10 text-center">
+  <div class="w-16 h-16 mx-auto rounded-2xl {% if berhasil %}bg-emerald-50 border-emerald-200 text-lunas{% else %}bg-red-50 border-red-200 text-terlambat{% endif %} border flex items-center justify-center">
+    <i data-lucide="{% if berhasil %}check{% else %}x{% endif %}" class="w-8 h-8"></i>
+  </div>
+  <p class="section-kicker mt-4">Respons Webhook Simulator</p>
+  <h1 class="font-judul text-3xl sm:text-4xl font-extrabold tracking-tight text-ink mt-1">Hasil Simulasi</h1>
+  <div class="mt-4 rounded-2xl bg-slate-50 border border-slate-100 p-4 text-sm space-y-1">
+    <p>Order: <strong class="font-ui text-ink">{{ transaksi.order_id }}</strong></p>
+    <p class="text-xs text-muted">Webhook menjawab HTTP {{ kode }}: {{ isi.detail }}</p>
+  </div>
+  <a href="{% url 'tagihan_page' %}" class="mt-6 w-full inline-flex items-center justify-center gap-2 font-ui text-sm font-bold bg-primary hover:bg-primary-dark text-white px-5 py-3 rounded-xl shadow-sm">
+    <i data-lucide="eye" class="w-4 h-4"></i> Lihat Tagihan
+  </a>
 </div>
 {% endblock %}

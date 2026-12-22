@@ -4,208 +4,272 @@
 {% block title %}Rekap Bulanan | Kost Bapak Sugiono{% endblock %}
 
 {% block content %}
-<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+<div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
   <div>
-    <h1 class="font-judul text-2xl sm:text-3xl font-extrabold">Rekap Bulanan</h1>
-    <p class="text-muted text-sm sm:text-base mt-1">
+    <p class="section-kicker">Laporan Keuangan &amp; Operasional</p>
+    <h1 class="font-judul text-3xl sm:text-4xl font-extrabold tracking-tight text-ink mt-1">Rekap Bulanan</h1>
+    <p class="font-body text-muted text-base leading-relaxed mt-1">
       Periode <strong class="text-ink">{{ rekap.periode_label }}</strong> &middot; Data per {{ rekap.tanggal }}.
     </p>
   </div>
   <div class="flex flex-wrap gap-2">
-    <a href="{% url 'rekap_pdf' %}?periode={{ periode_terpilih }}" class="inline-flex items-center gap-1.5 font-ui text-sm font-semibold bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-xl">
+    <a href="{% url 'rekap_pdf' %}?periode={{ periode_terpilih }}" class="inline-flex items-center gap-1.5 font-ui text-xs sm:text-sm font-bold bg-primary hover:bg-primary-dark text-white px-4 py-2.5 rounded-xl shadow-sm shadow-teal-900/15 transition-colors">
       <i data-lucide="download" class="w-4 h-4"></i> Unduh PDF
     </a>
-    <a href="{% url 'rekap_csv' %}?periode={{ periode_terpilih }}" class="inline-flex items-center gap-1.5 font-ui text-sm font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-ink px-4 py-2 rounded-xl">
-      <i data-lucide="download" class="w-4 h-4"></i> Unduh CSV
+    <a href="{% url 'rekap_csv' %}?periode={{ periode_terpilih }}" class="inline-flex items-center gap-1.5 font-ui text-xs sm:text-sm font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-ink px-4 py-2.5 rounded-xl shadow-xs transition-colors">
+      <i data-lucide="download" class="w-4 h-4 text-slate-500"></i> Unduh CSV
     </a>
   </div>
 </div>
 
-<form method="get" action="{% url 'rekap_bulanan' %}" class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 mt-6">
+<form method="get" action="{% url 'rekap_bulanan' %}" class="neu-card rounded-2xl p-4 sm:p-5 mt-6">
   <div class="flex flex-col sm:flex-row sm:items-end gap-3">
     <div class="flex-1 max-w-xs">
-      <label for="pilih-periode" class="block font-ui text-xs font-semibold text-muted mb-1">
+      <label for="pilih-periode" class="block section-kicker mb-1.5">
         Pilih Periode Tagihan
       </label>
-      <div class="relative">
-        <select id="pilih-periode" name="periode" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white">
-          {% for p in daftar_periode %}
-          <option value="{{ p }}" {% if periode_terpilih == p %}selected{% endif %}>{{ p }}</option>
-          {% endfor %}
-          <option value="semua" {% if periode_terpilih == "semua" %}selected{% endif %}>Semua Periode</option>
-        </select>
-      </div>
+      <select id="pilih-periode" name="periode" class="w-full border border-slate-200 focus:border-primary focus:outline-none rounded-xl px-3.5 py-2.5 text-sm bg-white font-ui font-medium">
+        {% for p in daftar_periode %}
+        <option value="{{ p }}" {% if periode_terpilih == p %}selected{% endif %}>{{ p }}</option>
+        {% endfor %}
+        <option value="semua" {% if periode_terpilih == "semua" %}selected{% endif %}>Semua Periode</option>
+      </select>
     </div>
-    <button type="submit" class="inline-flex items-center justify-center gap-1.5 font-ui text-sm font-semibold bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-xl">
+    <button type="submit" class="inline-flex items-center justify-center gap-1.5 font-ui text-sm font-bold bg-primary hover:bg-primary-dark text-white px-5 py-2.5 rounded-xl shadow-xs min-h-[42px]">
       <i data-lucide="calendar" class="w-4 h-4"></i> Tampilkan Rekap
     </button>
   </div>
 </form>
 
-<section class="mt-6">
-  <h2 class="font-ui text-base font-bold text-ink flex items-center gap-2">
-    <i data-lucide="wallet" class="w-4 h-4 text-primary"></i> Pemasukan Tagihan Lunas ({{ rekap.periode_label }})
+<section class="mt-7 pt-6 border-t border-slate-200/80">
+  <p class="section-kicker">01 &middot; Ringkasan Pendapatan</p>
+  <h2 class="font-judul text-xl font-extrabold text-ink mt-0.5 flex items-center gap-2">
+    <i data-lucide="wallet" class="w-5 h-5 text-primary"></i> Pemasukan Tagihan Lunas ({{ rekap.periode_label }})
   </h2>
-  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-3">
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
-      <p class="font-ui text-xs font-semibold text-muted">Total Pemasukan Lunas</p>
-      <p class="font-judul text-2xl sm:text-3xl font-extrabold text-primary mt-1">{{ rekap.pemasukan|rupiah }}</p>
-      <p class="text-xs text-muted mt-1">{{ rekap.tagihan_per_status.Lunas }} tagihan lunas</p>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 mt-4">
+    <div class="lg:col-span-6 hero-mesh rounded-3xl p-6 sm:p-7 text-white shadow-lg shadow-teal-900/15 flex flex-col justify-between">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p class="font-ui text-xs font-bold uppercase tracking-wider text-teal-100">Total Pemasukan Lunas</p>
+          <p class="font-ui text-4xl sm:text-5xl font-extrabold text-white mt-2 tracking-tight leading-none">{{ rekap.pemasukan|rupiah }}</p>
+        </div>
+        <span class="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0 text-amber-300">
+          <i data-lucide="wallet" class="w-6 h-6"></i>
+        </span>
+      </div>
+      <div class="mt-5 pt-4 border-t border-white/15 flex items-center justify-between flex-wrap gap-2 text-xs font-ui">
+        <span class="inline-flex items-center gap-1.5 font-bold px-3 py-1 rounded-full bg-white/15 border border-white/20 text-white">
+          <i data-lucide="check" class="w-3.5 h-3.5 text-amber-300"></i> {{ rekap.tagihan_per_status.Lunas }} tagihan lunas
+        </span>
+        <span class="text-teal-100">Periode {{ rekap.periode_label }}</span>
+      </div>
     </div>
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
-      <p class="font-ui text-xs font-semibold text-muted">Metode Manual (Transfer / QRIS)</p>
-      <p class="font-judul text-2xl font-extrabold text-ink mt-1">{{ rekap.pemasukan_manual|rupiah }}</p>
-      <p class="text-xs text-muted mt-1">{{ rekap.transaksi_manual_lunas }} tagihan diverifikasi manual</p>
+
+    <div class="lg:col-span-3 neu-card card-accent-teal rounded-2xl p-5 flex flex-col justify-between">
+      <div class="flex items-start justify-between gap-2">
+        <p class="section-kicker">Metode Manual (Transfer / QRIS)</p>
+        <span class="w-9 h-9 rounded-xl bg-teal-50 border border-teal-100 text-primary flex items-center justify-center shrink-0">
+          <i data-lucide="receipt" class="w-4 h-4"></i>
+        </span>
+      </div>
+      <div class="mt-3">
+        <p class="font-ui text-2xl sm:text-3xl font-extrabold text-ink tracking-tight leading-none">{{ rekap.pemasukan_manual|rupiah }}</p>
+        <p class="text-xs text-muted mt-2 pt-2 border-t border-slate-100">{{ rekap.transaksi_manual_lunas }} tagihan diverifikasi manual</p>
+      </div>
     </div>
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
-      <p class="font-ui text-xs font-semibold text-muted">Metode Simulator Gateway</p>
-      <p class="font-judul text-2xl font-extrabold text-ink mt-1">{{ rekap.pemasukan_simulator|rupiah }}</p>
-      <p class="text-xs text-muted mt-1">{{ rekap.transaksi_simulator_lunas }} tagihan via webhook</p>
+
+    <div class="lg:col-span-3 neu-card card-accent-amber rounded-2xl p-5 flex flex-col justify-between">
+      <div class="flex items-start justify-between gap-2">
+        <p class="section-kicker">Metode Simulator Gateway</p>
+        <span class="w-9 h-9 rounded-xl bg-amber-50 border border-amber-100 text-menunggu flex items-center justify-center shrink-0">
+          <i data-lucide="banknote" class="w-4 h-4"></i>
+        </span>
+      </div>
+      <div class="mt-3">
+        <p class="font-ui text-2xl sm:text-3xl font-extrabold text-ink tracking-tight leading-none">{{ rekap.pemasukan_simulator|rupiah }}</p>
+        <p class="text-xs text-muted mt-2 pt-2 border-t border-slate-100">{{ rekap.transaksi_simulator_lunas }} tagihan via webhook</p>
+      </div>
     </div>
   </div>
   {% if rekap.pemasukan_lainnya > 0 %}
-  <p class="text-xs text-muted mt-2">
+  <p class="text-xs text-muted mt-3">
     Catatan: {{ rekap.pemasukan_lainnya|rupiah }} tercatat Lunas tanpa entri transaksi pembayaran.
   </p>
   {% endif %}
 </section>
 
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-6">
-  <section class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
-    <h2 class="font-ui text-base font-bold flex items-center gap-2">
-      <i data-lucide="receipt" class="w-4 h-4 text-primary"></i> Ringkasan Tagihan ({{ rekap.periode_label }})
-    </h2>
-    <div class="grid grid-cols-2 gap-3 mt-4">
-      <div class="rounded-xl bg-green-50 border border-green-100 p-3">
-        <p class="font-ui text-xs font-semibold text-lunas">Lunas</p>
-        <p class="font-judul text-2xl font-extrabold text-ink mt-1">{{ rekap.tagihan_lunas }}</p>
+<section class="mt-7 pt-6 border-t border-slate-200/80">
+  <p class="section-kicker">02 &middot; Status Tagihan &amp; Okupansi</p>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-3">
+    <div class="neu-card rounded-2xl p-5 sm:p-6">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="font-judul text-lg font-extrabold text-ink flex items-center gap-2">
+          <i data-lucide="receipt" class="w-5 h-5 text-primary"></i> Ringkasan Tagihan ({{ rekap.periode_label }})
+        </h2>
+        <span class="whitespace-nowrap shrink-0 font-ui text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Total {{ rekap.tagihan_total }}</span>
       </div>
-      <div class="rounded-xl bg-amber-50 border border-amber-100 p-3">
-        <p class="font-ui text-xs font-semibold text-menunggu">Menunggu</p>
-        <p class="font-judul text-2xl font-extrabold text-ink mt-1">{{ rekap.tagihan_menunggu_bayar }}</p>
+      <div class="grid grid-cols-2 gap-3 mt-4">
+        <div class="rounded-2xl bg-emerald-50/90 border border-emerald-200/80 p-4">
+          <p class="font-ui text-xs font-bold uppercase tracking-wider text-lunas">Lunas</p>
+          <p class="font-ui text-3xl font-extrabold text-ink mt-1 leading-none">{{ rekap.tagihan_lunas }}</p>
+        </div>
+        <div class="rounded-2xl bg-amber-50/90 border border-amber-200/80 p-4">
+          <p class="font-ui text-xs font-bold uppercase tracking-wider text-menunggu">Menunggu</p>
+          <p class="font-ui text-3xl font-extrabold text-ink mt-1 leading-none">{{ rekap.tagihan_menunggu_bayar }}</p>
+        </div>
+        <div class="rounded-2xl bg-orange-50/80 border border-amber-200/80 p-4">
+          <p class="font-ui text-xs font-bold uppercase tracking-wider text-menunggu">Menunggu Verifikasi</p>
+          <p class="font-ui text-3xl font-extrabold text-ink mt-1 leading-none">{{ rekap.tagihan_menunggu_verifikasi }}</p>
+        </div>
+        <div class="rounded-2xl bg-red-50/90 border border-red-200/90 p-4">
+          <p class="font-ui text-xs font-bold uppercase tracking-wider text-terlambat">Terlambat</p>
+          <p class="font-ui text-3xl font-extrabold {% if rekap.tagihan_terlambat > 0 %}text-terlambat{% else %}text-ink{% endif %} mt-1 leading-none">{{ rekap.tagihan_terlambat }}</p>
+        </div>
       </div>
-      <div class="rounded-xl bg-amber-50/70 border border-amber-100 p-3">
-        <p class="font-ui text-xs font-semibold text-menunggu">Menunggu Verifikasi</p>
-        <p class="font-judul text-2xl font-extrabold text-ink mt-1">{{ rekap.tagihan_menunggu_verifikasi }}</p>
-      </div>
-      <div class="rounded-xl bg-red-50 border border-red-100 p-3">
-        <p class="font-ui text-xs font-semibold text-terlambat">Terlambat</p>
-        <p class="font-judul text-2xl font-extrabold text-ink mt-1">{{ rekap.tagihan_terlambat }}</p>
-      </div>
+      <p class="text-xs text-muted mt-3">Total tagihan pada periode ini: <strong class="text-ink">{{ rekap.tagihan_total }}</strong></p>
     </div>
-    <p class="text-xs text-muted mt-3">Total tagihan pada periode ini: <strong class="text-ink">{{ rekap.tagihan_total }}</strong></p>
-  </section>
 
-  <section class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
-    <h2 class="font-ui text-base font-bold flex items-center gap-2">
-      <i data-lucide="bed-double" class="w-4 h-4 text-primary"></i> Tingkat Okupansi Kamar
-    </h2>
-    <div class="grid grid-cols-2 gap-3 mt-4">
-      <div class="rounded-xl bg-teal-50 border border-teal-100 p-3">
-        <p class="font-ui text-xs font-semibold text-primary-dark">Kamar Terisi</p>
-        <p class="font-judul text-2xl font-extrabold text-ink mt-1">
-          {{ rekap.kamar_terisi }} <span class="text-sm font-ui font-semibold text-primary">({{ rekap.okupansi_persen_teks }})</span>
-        </p>
+    <div class="neu-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-judul text-lg font-extrabold text-ink flex items-center gap-2">
+            <i data-lucide="bed-double" class="w-5 h-5 text-primary"></i> Tingkat Okupansi Kamar
+          </h2>
+          <span class="font-ui text-xs font-bold px-2.5 py-1 rounded-full bg-teal-50 text-primary-dark border border-teal-100">{{ rekap.okupansi_persen_teks }}</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3 mt-4">
+          <div class="rounded-2xl bg-teal-50/90 border border-teal-200/80 p-4">
+            <p class="font-ui text-xs font-bold uppercase tracking-wider text-primary-dark">Kamar Terisi</p>
+            <p class="font-ui text-3xl font-extrabold text-ink mt-1 leading-none">
+              {{ rekap.kamar_terisi }} <span class="text-sm font-ui font-bold text-primary">({{ rekap.okupansi_persen_teks }})</span>
+            </p>
+          </div>
+          <div class="rounded-2xl bg-slate-100/85 border border-slate-200/90 p-4">
+            <p class="font-ui text-xs font-bold uppercase tracking-wider text-slate-600">Kamar Kosong</p>
+            <p class="font-ui text-3xl font-extrabold text-ink mt-1 leading-none">
+              {{ rekap.kamar_kosong }} <span class="text-sm font-ui font-bold text-muted">({{ rekap.kosong_persen_teks }})</span>
+            </p>
+          </div>
+        </div>
       </div>
-      <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
-        <p class="font-ui text-xs font-semibold text-muted">Kamar Kosong</p>
-        <p class="font-judul text-2xl font-extrabold text-ink mt-1">
-          {{ rekap.kamar_kosong }} <span class="text-sm font-ui font-semibold text-muted">({{ rekap.kosong_persen_teks }})</span>
-        </p>
+      <div class="mt-5 pt-4 border-t border-slate-100">
+        <div class="flex items-center justify-between text-xs font-ui text-muted mb-2">
+          <span>Terisi <strong class="text-ink">{{ rekap.kamar_terisi }} / {{ rekap.total_kamar }}</strong> kamar</span>
+          <span class="font-bold text-primary">{{ rekap.okupansi_persen_teks }}</span>
+        </div>
+        <div class="w-full h-3.5 rounded-full bg-slate-200/80 overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-primary-dark to-primary rounded-full" style="width: {{ rekap.okupansi_persen|floatformat:0 }}%;"></div>
+        </div>
       </div>
-    </div>
-    <div class="mt-4">
-      <div class="flex items-center justify-between text-xs font-ui text-muted mb-1.5">
-        <span>Terisi {{ rekap.kamar_terisi }} / {{ rekap.total_kamar }} kamar</span>
-        <span class="font-semibold text-primary">{{ rekap.okupansi_persen_teks }}</span>
-      </div>
-      <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden">
-        <div class="h-full bg-primary rounded-full" style="width: {{ rekap.okupansi_persen|floatformat:0 }}%;"></div>
-      </div>
-    </div>
-  </section>
-</div>
-
-<section class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 mt-5">
-  <h2 class="font-ui text-base font-bold flex items-center gap-2">
-    <i data-lucide="ticket" class="w-4 h-4 text-primary"></i> Ringkasan Tiket Aduan ({{ rekap.periode_label }})
-  </h2>
-  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
-    <div class="rounded-xl bg-amber-50 border border-amber-100 p-3">
-      <p class="font-ui text-xs font-semibold text-menunggu">Open</p>
-      <p class="font-judul text-2xl font-extrabold text-ink mt-1">{{ rekap.tiket_per_status.Open }}</p>
-    </div>
-    <div class="rounded-xl bg-blue-50 border border-blue-100 p-3">
-      <p class="font-ui text-xs font-semibold text-rendah">In Progress</p>
-      <p class="font-judul text-2xl font-extrabold text-ink mt-1">{{ rekap.tiket_in_progress }}</p>
-    </div>
-    <div class="rounded-xl bg-green-50 border border-green-100 p-3">
-      <p class="font-ui text-xs font-semibold text-lunas">Closed</p>
-      <p class="font-judul text-2xl font-extrabold text-ink mt-1">{{ rekap.tiket_per_status.Closed }}</p>
-    </div>
-    <div class="rounded-xl bg-red-50 border border-red-100 p-3">
-      <p class="font-ui text-xs font-semibold text-terlambat flex items-center gap-1">
-        <i data-lucide="triangle-alert" class="w-3.5 h-3.5"></i> Lewat SLA
-      </p>
-      <p class="font-judul text-2xl font-extrabold text-terlambat mt-1">{{ rekap.tiket_lewat_sla }}</p>
     </div>
   </div>
 </section>
 
-<section class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 mt-5">
-  <h2 class="font-ui text-base font-bold">Daftar Tagihan ({{ rekap.periode_label }})</h2>
-  {% if tagihan_periode %}
-  <div class="hidden sm:block overflow-x-auto mt-3">
-    <table class="w-full text-sm">
-      <thead>
-        <tr class="text-left text-muted border-b bg-bg">
-          <th class="py-2.5 px-3 font-ui text-xs font-semibold">Periode</th>
-          <th class="py-2.5 px-3 font-ui text-xs font-semibold">Kamar</th>
-          <th class="py-2.5 px-3 font-ui text-xs font-semibold">Penghuni</th>
-          <th class="py-2.5 px-3 font-ui text-xs font-semibold">Jumlah</th>
-          <th class="py-2.5 px-3 font-ui text-xs font-semibold">Status</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for item in tagihan_periode %}
-        <tr class="border-b last:border-0">
-          <td class="py-2.5 px-3">{{ item.periode }}</td>
-          <td class="py-2.5 px-3">Kamar {{ item.kamar.nomor }}</td>
-          <td class="py-2.5 px-3">{{ item.penghuni.username }}</td>
-          <td class="py-2.5 px-3 font-medium">{{ item.jumlah|rupiah }}</td>
-          <td class="py-2.5 px-3">
-            {% if item.status == "Lunas" %}
-              <span class="text-xs font-ui font-semibold px-2.5 py-1 rounded-full bg-green-50 text-lunas">{{ item.status }}</span>
-            {% elif item.status == "Terlambat" %}
-              <span class="text-xs font-ui font-semibold px-2.5 py-1 rounded-full bg-red-50 text-terlambat">{{ item.status }}</span>
-            {% else %}
-              <span class="text-xs font-ui font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-menunggu">{{ item.status }}</span>
-            {% endif %}
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  <div class="sm:hidden divide-y divide-slate-100 mt-3">
-    {% for item in tagihan_periode %}
-    <div class="py-3 flex items-start justify-between gap-3">
-      <div class="min-w-0">
-        <p class="font-ui text-sm font-semibold text-ink">Kamar {{ item.kamar.nomor }} &middot; {{ item.periode }}</p>
-        <p class="text-xs text-muted mt-0.5">{{ item.penghuni.username }} &middot; {{ item.jumlah|rupiah }}</p>
+<section class="mt-7 pt-6 border-t border-slate-200/80">
+  <p class="section-kicker">03 &middot; Pemeliharaan Fasilitas</p>
+  <div class="neu-card rounded-2xl p-5 sm:p-6 mt-3">
+    <h2 class="font-judul text-lg font-extrabold text-ink flex items-center gap-2">
+      <i data-lucide="ticket" class="w-5 h-5 text-primary"></i> Ringkasan Tiket Aduan ({{ rekap.periode_label }})
+    </h2>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+      <div class="rounded-2xl bg-amber-50/90 border border-amber-200/80 p-4">
+        <p class="font-ui text-xs font-bold uppercase tracking-wider text-menunggu">Open</p>
+        <p class="font-ui text-3xl font-extrabold text-ink mt-1 leading-none">{{ rekap.tiket_per_status.Open }}</p>
       </div>
-      {% if item.status == "Lunas" %}
-        <span class="shrink-0 text-xs font-ui font-semibold px-2.5 py-1 rounded-full bg-green-50 text-lunas">{{ item.status }}</span>
-      {% elif item.status == "Terlambat" %}
-        <span class="shrink-0 text-xs font-ui font-semibold px-2.5 py-1 rounded-full bg-red-50 text-terlambat">{{ item.status }}</span>
-      {% else %}
-        <span class="shrink-0 text-xs font-ui font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-menunggu">{{ item.status }}</span>
-      {% endif %}
+      <div class="rounded-2xl bg-blue-50/90 border border-blue-200/80 p-4">
+        <p class="font-ui text-xs font-bold uppercase tracking-wider text-rendah">In Progress</p>
+        <p class="font-ui text-3xl font-extrabold text-ink mt-1 leading-none">{{ rekap.tiket_in_progress }}</p>
+      </div>
+      <div class="rounded-2xl bg-emerald-50/90 border border-emerald-200/80 p-4">
+        <p class="font-ui text-xs font-bold uppercase tracking-wider text-lunas">Closed</p>
+        <p class="font-ui text-3xl font-extrabold text-ink mt-1 leading-none">{{ rekap.tiket_per_status.Closed }}</p>
+      </div>
+      <div class="rounded-2xl bg-red-50/90 border border-red-200/90 p-4">
+        <p class="font-ui text-xs font-bold uppercase tracking-wider text-terlambat flex items-center gap-1">
+          <i data-lucide="triangle-alert" class="w-3.5 h-3.5"></i> Lewat SLA
+        </p>
+        <p class="font-ui text-3xl font-extrabold text-terlambat mt-1 leading-none">{{ rekap.tiket_lewat_sla }}</p>
+      </div>
     </div>
-    {% endfor %}
   </div>
-  {% else %}
-  <p class="text-sm text-muted mt-3">Belum ada tagihan pada periode {{ rekap.periode_label }}.</p>
-  {% endif %}
+</section>
+
+<section class="mt-7 pt-6 border-t border-slate-200/80">
+  <p class="section-kicker">04 &middot; Rincian Transaksi Periode</p>
+  <div class="neu-card rounded-2xl overflow-hidden mt-3">
+    <div class="px-5 py-4 border-b border-slate-100 bg-white/80 flex items-center justify-between gap-2">
+      <h2 class="font-judul text-lg font-extrabold text-ink">Daftar Tagihan ({{ rekap.periode_label }})</h2>
+      <span class="font-ui text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600">{{ tagihan_periode|length }} baris</span>
+    </div>
+    {% if tagihan_periode %}
+    <div class="hidden sm:block overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left border-b border-slate-200/80 bg-slate-50/80">
+            <th class="py-3 px-4 section-kicker">Periode</th>
+            <th class="py-3 px-4 section-kicker">Kamar</th>
+            <th class="py-3 px-4 section-kicker">Penghuni</th>
+            <th class="py-3 px-4 section-kicker">Jumlah</th>
+            <th class="py-3 px-4 section-kicker text-right">Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for item in tagihan_periode %}
+          <tr class="odd:bg-white even:bg-slate-50/60 hover:bg-teal-50/40 transition-colors">
+            <td class="py-2.5 px-4 font-ui font-semibold text-ink">{{ item.periode }}</td>
+            <td class="py-2.5 px-4 text-slate-700">Kamar {{ item.kamar.nomor }}</td>
+            <td class="py-2.5 px-4 text-slate-700">{{ item.penghuni.username }}</td>
+            <td class="py-2.5 px-4 font-ui font-extrabold text-ink">{{ item.jumlah|rupiah }}</td>
+            <td class="py-2.5 px-4 text-right">
+              {% if item.status == "Lunas" %}
+                <span class="inline-flex items-center gap-1.5 text-xs font-ui font-bold px-3 py-1 rounded-full bg-emerald-50 text-lunas border border-emerald-200/80">
+                  <span class="w-1.5 h-1.5 rounded-full bg-lunas"></span> {{ item.status }}
+                </span>
+              {% elif item.status == "Terlambat" %}
+                <span class="inline-flex items-center gap-1.5 text-xs font-ui font-bold px-3 py-1 rounded-full bg-red-50 text-terlambat border border-red-200/90">
+                  <span class="w-1.5 h-1.5 rounded-full bg-terlambat"></span> {{ item.status }}
+                </span>
+              {% else %}
+                <span class="inline-flex items-center gap-1.5 text-xs font-ui font-bold px-3 py-1 rounded-full bg-amber-50 text-menunggu border border-amber-200/80">
+                  <span class="w-1.5 h-1.5 rounded-full bg-menunggu"></span> {{ item.status }}
+                </span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="sm:hidden divide-y divide-slate-100">
+      {% for item in tagihan_periode %}
+      <div class="p-4 flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <p class="font-ui text-sm font-bold text-ink">Kamar {{ item.kamar.nomor }} &middot; {{ item.periode }}</p>
+          <p class="text-xs text-muted mt-0.5">{{ item.penghuni.username }} &middot; <strong class="text-ink">{{ item.jumlah|rupiah }}</strong></p>
+        </div>
+        {% if item.status == "Lunas" %}
+          <span class="shrink-0 text-[11px] font-ui font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-lunas border border-emerald-200">{{ item.status }}</span>
+        {% elif item.status == "Terlambat" %}
+          <span class="shrink-0 text-[11px] font-ui font-bold px-2.5 py-1 rounded-full bg-red-50 text-terlambat border border-red-200">{{ item.status }}</span>
+        {% else %}
+          <span class="shrink-0 text-[11px] font-ui font-bold px-2.5 py-1 rounded-full bg-amber-50 text-menunggu border border-amber-200">{{ item.status }}</span>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="p-8 text-center">
+      <span class="w-14 h-14 mx-auto rounded-2xl bg-teal-50 border border-teal-100 text-primary flex items-center justify-center">
+        <i data-lucide="file-text" class="w-7 h-7"></i>
+      </span>
+      <p class="font-judul text-base font-extrabold text-ink mt-3">Belum ada tagihan pada periode {{ rekap.periode_label }}</p>
+      <p class="text-xs text-muted mt-1 max-w-sm mx-auto">Pilih periode lain atau tampilkan semua periode untuk melihat riwayat tagihan lengkap.</p>
+      <a href="{% url 'rekap_bulanan' %}?periode=semua" class="mt-4 inline-flex items-center gap-1.5 font-ui text-xs font-bold bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-xl shadow-xs">
+        <i data-lucide="calendar" class="w-3.5 h-3.5"></i> Tampilkan Semua Periode
+      </a>
+    </div>
+    {% endif %}
+  </div>
 </section>
 {% endblock %}
