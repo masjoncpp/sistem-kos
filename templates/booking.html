@@ -15,7 +15,7 @@
 </div>
 
 {% if booking_list %}
-<div class="neu-card card-accent-teal rounded-2xl overflow-hidden mt-6">
+<div class="reveal neu-card card-accent-teal rounded-2xl overflow-hidden mt-6">
   <div class="px-5 py-4 border-b border-slate-100 bg-white/80 flex items-center justify-between flex-wrap gap-2">
     <div>
       <p class="section-kicker">Antrean Permintaan</p>
@@ -40,7 +40,7 @@
       </thead>
       <tbody class="divide-y divide-slate-100">
         {% for booking in booking_list %}
-        <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-teal-50/40 transition-colors">
+        <tr class="baris-tabel odd:bg-white even:bg-slate-50/50 hover:bg-teal-50/40">
           <td class="py-3 px-4 whitespace-nowrap">
             <a href="{% url 'detail_kamar' booking.kamar.id %}" class="inline-flex items-center gap-2 font-ui font-bold text-primary-dark hover:underline">
               <span class="w-8 h-8 rounded-xl bg-teal-50 border border-teal-100 text-primary flex items-center justify-center shrink-0">
@@ -149,7 +149,7 @@
   </div>
 </div>
 {% else %}
-<div class="neu-card card-accent-teal rounded-3xl p-8 sm:p-12 text-center mt-6">
+<div class="reveal neu-card card-accent-teal rounded-3xl p-8 sm:p-12 text-center mt-6">
   <div class="w-20 h-20 mx-auto rounded-3xl bg-teal-50 border border-teal-200/80 text-primary flex items-center justify-center">
     <i data-lucide="calendar-check" class="w-10 h-10"></i>
   </div>

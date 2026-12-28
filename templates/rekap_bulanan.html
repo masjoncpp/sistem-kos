@@ -48,11 +48,11 @@
   </h2>
 
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 mt-4">
-    <div class="lg:col-span-6 hero-mesh rounded-3xl p-6 sm:p-7 text-white shadow-lg shadow-teal-900/15 flex flex-col justify-between">
+    <div class="reveal lg:col-span-6 hero-mesh rounded-3xl p-6 sm:p-7 text-white shadow-lg shadow-teal-900/15 flex flex-col justify-between">
       <div class="flex items-start justify-between gap-3">
         <div>
           <p class="font-ui text-xs font-bold uppercase tracking-wider text-teal-100">Total Pemasukan Lunas</p>
-          <p class="font-ui text-4xl sm:text-5xl font-extrabold text-white mt-2 tracking-tight leading-none">{{ rekap.pemasukan|rupiah }}</p>
+          <p data-count-up data-count-up-value="{{ rekap.pemasukan }}" data-count-up-format="rupiah" class="font-ui text-4xl sm:text-5xl font-extrabold text-white mt-2 tracking-tight leading-none">{{ rekap.pemasukan|rupiah }}</p>
         </div>
         <span class="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0 text-amber-300">
           <i data-lucide="wallet" class="w-6 h-6"></i>
@@ -66,7 +66,7 @@
       </div>
     </div>
 
-    <div class="lg:col-span-3 neu-card card-accent-teal rounded-2xl p-5 flex flex-col justify-between">
+    <div class="reveal lg:col-span-3 neu-card card-accent-teal rounded-2xl p-5 flex flex-col justify-between">
       <div class="flex items-start justify-between gap-2">
         <p class="section-kicker">Metode Manual (Transfer / QRIS)</p>
         <span class="w-9 h-9 rounded-xl bg-teal-50 border border-teal-100 text-primary flex items-center justify-center shrink-0">
@@ -79,7 +79,7 @@
       </div>
     </div>
 
-    <div class="lg:col-span-3 neu-card card-accent-amber rounded-2xl p-5 flex flex-col justify-between">
+    <div class="reveal lg:col-span-3 neu-card card-accent-amber rounded-2xl p-5 flex flex-col justify-between">
       <div class="flex items-start justify-between gap-2">
         <p class="section-kicker">Metode Simulator Gateway</p>
         <span class="w-9 h-9 rounded-xl bg-amber-50 border border-amber-100 text-menunggu flex items-center justify-center shrink-0">
@@ -102,7 +102,7 @@
 <section class="mt-7 pt-6 border-t border-slate-200/80">
   <p class="section-kicker">02 &middot; Status Tagihan &amp; Okupansi</p>
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-3">
-    <div class="neu-card rounded-2xl p-5 sm:p-6">
+    <div class="reveal neu-card rounded-2xl p-5 sm:p-6">
       <div class="flex items-center justify-between gap-2">
         <h2 class="font-judul text-lg font-extrabold text-ink flex items-center gap-2">
           <i data-lucide="receipt" class="w-5 h-5 text-primary"></i> Ringkasan Tagihan ({{ rekap.periode_label }})
@@ -130,7 +130,7 @@
       <p class="text-xs text-muted mt-3">Total tagihan pada periode ini: <strong class="text-ink">{{ rekap.tagihan_total }}</strong></p>
     </div>
 
-    <div class="neu-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+    <div class="reveal neu-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
       <div>
         <div class="flex items-center justify-between gap-2">
           <h2 class="font-judul text-lg font-extrabold text-ink flex items-center gap-2">
@@ -159,7 +159,7 @@
           <span class="font-bold text-primary">{{ rekap.okupansi_persen_teks }}</span>
         </div>
         <div class="w-full h-3.5 rounded-full bg-slate-200/80 overflow-hidden">
-          <div class="h-full bg-gradient-to-r from-primary-dark to-primary rounded-full" style="width: {{ rekap.okupansi_persen|floatformat:0 }}%;"></div>
+          <div data-bar-fill="1" class="bar-fill h-full bg-gradient-to-r from-primary-dark to-primary rounded-full" style="width: {{ rekap.okupansi_persen|floatformat:0 }}%;"></div>
         </div>
       </div>
     </div>
@@ -168,7 +168,7 @@
 
 <section class="mt-7 pt-6 border-t border-slate-200/80">
   <p class="section-kicker">03 &middot; Pemeliharaan Fasilitas</p>
-  <div class="neu-card rounded-2xl p-5 sm:p-6 mt-3">
+  <div class="reveal neu-card rounded-2xl p-5 sm:p-6 mt-3">
     <h2 class="font-judul text-lg font-extrabold text-ink flex items-center gap-2">
       <i data-lucide="ticket" class="w-5 h-5 text-primary"></i> Ringkasan Tiket Aduan ({{ rekap.periode_label }})
     </h2>
@@ -197,7 +197,7 @@
 
 <section class="mt-7 pt-6 border-t border-slate-200/80">
   <p class="section-kicker">04 &middot; Rincian Transaksi Periode</p>
-  <div class="neu-card rounded-2xl overflow-hidden mt-3">
+  <div class="reveal neu-card rounded-2xl overflow-hidden mt-3">
     <div class="px-5 py-4 border-b border-slate-100 bg-white/80 flex items-center justify-between gap-2">
       <h2 class="font-judul text-lg font-extrabold text-ink">Daftar Tagihan ({{ rekap.periode_label }})</h2>
       <span class="font-ui text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600">{{ tagihan_periode|length }} baris</span>
@@ -216,7 +216,7 @@
         </thead>
         <tbody class="divide-y divide-slate-100">
           {% for item in tagihan_periode %}
-          <tr class="odd:bg-white even:bg-slate-50/60 hover:bg-teal-50/40 transition-colors">
+          <tr class="baris-tabel odd:bg-white even:bg-slate-50/60 hover:bg-teal-50/40">
             <td class="py-2.5 px-4 font-ui font-semibold text-ink">{{ item.periode }}</td>
             <td class="py-2.5 px-4 text-slate-700">Kamar {{ item.kamar.nomor }}</td>
             <td class="py-2.5 px-4 text-slate-700">{{ item.penghuni.username }}</td>

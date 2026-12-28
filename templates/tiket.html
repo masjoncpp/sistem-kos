@@ -17,7 +17,7 @@
 </div>
 
 {% if hunian_user %}
-<form id="form-buat-tiket" method="post" action="{% url 'buat_tiket_web' %}" class="hidden neu-card card-accent-teal rounded-2xl p-5 sm:p-6 mt-5 space-y-4">
+<form id="form-buat-tiket" data-animasi-modal method="post" action="{% url 'buat_tiket_web' %}" class="hidden neu-card card-accent-teal rounded-2xl p-5 sm:p-6 mt-5 space-y-4">
   {% csrf_token %}
   <div>
     <p class="section-kicker">Form Aduan Baru</p>
@@ -60,7 +60,7 @@
 {% if tiket_list %}
 <div class="space-y-4 mt-6">
   {% for tiket in tiket_list %}
-  <article class="neu-card rounded-2xl p-5 sm:p-6 border-l-4 {% if tiket.prioritas == 'Tinggi' %}border-l-terlambat{% elif tiket.prioritas == 'Sedang' %}border-l-accent{% else %}border-l-primary{% endif %}">
+  <article class="reveal neu-card rounded-2xl p-5 sm:p-6 border-l-4 {% if tiket.prioritas == 'Tinggi' %}border-l-terlambat{% elif tiket.prioritas == 'Sedang' %}border-l-accent{% else %}border-l-primary{% endif %}">
     <div class="flex items-start justify-between flex-wrap gap-3">
       <div class="flex items-start gap-3 min-w-0">
         <span class="w-10 h-10 rounded-xl shrink-0 flex items-center justify-center {% if tiket.prioritas == 'Tinggi' %}bg-red-50 text-terlambat border border-red-200/80{% elif tiket.prioritas == 'Sedang' %}bg-amber-50 text-menunggu border border-amber-200/80{% else %}bg-teal-50 text-primary border border-teal-200/80{% endif %}">
@@ -96,7 +96,7 @@
         {% endif %}
 
         {% if tiket.melewati_sla %}
-          <span class="inline-flex items-center gap-1 text-xs font-ui font-extrabold px-3 py-1 rounded-full bg-red-100 text-terlambat border border-red-300">
+          <span class="pulse-badge inline-flex items-center gap-1 text-xs font-ui font-extrabold px-3 py-1 rounded-full bg-red-100 text-terlambat border border-red-300">
             <i data-lucide="triangle-alert" class="w-3.5 h-3.5"></i> Lewat SLA
           </span>
         {% endif %}
@@ -119,7 +119,7 @@
           <i data-lucide="triangle-alert" class="w-3.5 h-3.5"></i> Melewati batas {{ tiket.sla_deadline|timesince }} lalu
         </span>
       {% elif tiket.sla_deadline %}
-        <span class="shrink-0 inline-flex items-center gap-1 font-ui font-bold text-primary-dark bg-teal-50 border border-teal-200/80 px-2.5 py-1 rounded-lg">
+        <span class="sla-sisa-teks shrink-0 inline-flex items-center gap-1 font-ui font-bold text-primary-dark bg-teal-50 border border-teal-200/80 px-2.5 py-1 rounded-lg">
           <i data-lucide="clock" class="w-3.5 h-3.5"></i> Sisa waktu SLA: {{ tiket.sla_deadline|timeuntil }}
         </span>
       {% endif %}
@@ -173,7 +173,7 @@
   {% endfor %}
 </div>
 {% else %}
-<div class="neu-card card-accent-teal rounded-3xl p-8 sm:p-12 text-center mt-6">
+<div class="reveal neu-card card-accent-teal rounded-3xl p-8 sm:p-12 text-center mt-6">
   <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-teal-50 to-emerald-50 border border-teal-200/80 shadow-sm flex items-center justify-center text-primary">
     <i data-lucide="ticket" class="w-10 h-10"></i>
   </div>
@@ -202,7 +202,7 @@
 </div>
 {% endif %}
 
-<div class="neu-card rounded-2xl p-5 mt-6">
+<div class="reveal neu-card rounded-2xl p-5 mt-6">
   <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
     <div>
       <p class="section-kicker">Pembaruan Penanganan</p>

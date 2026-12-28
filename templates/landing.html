@@ -91,12 +91,12 @@
 
       <div class="action">
         {% if whatsapp_ready %}
-          <a href="{{ whatsapp_default_url }}" class="ts-button lp-btn-primary" target="_blank" rel="noopener noreferrer">
+          <a href="{{ whatsapp_default_url }}" class="ts-button lp-btn-primary tombol-shimmer" target="_blank" rel="noopener noreferrer">
             <i data-lucide="message-circle" width="18" height="18" aria-hidden="true"></i>
             <span>Pesan via WhatsApp</span>
           </a>
         {% else %}
-          <a href="#pesan-kamar" class="ts-button lp-btn-primary">
+          <a href="#pesan-kamar" class="ts-button lp-btn-primary tombol-shimmer">
             <i data-lucide="message-circle" width="18" height="18" aria-hidden="true"></i>
             <span>Siapkan Pesan WhatsApp</span>
           </a>
@@ -110,7 +110,7 @@
     <!-- 2. ARRIVAL: full-bleed ketersediaan 10 kamar -->
     <section class="piece-2" aria-labelledby="lp-denah-title">
       <div class="work lp-floorplate-band">
-        <div class="lp-floorplate-inner">
+        <div class="lp-floorplate-inner reveal">
           <div class="lp-floorplate-head">
             <h2 id="lp-denah-title" class="lp-floorplate-title">Ketersediaan {{ total_kamar }} kamar saat ini</h2>
             <div class="lp-floorplate-legend">
@@ -262,7 +262,7 @@
       </div>
 
       {% if kamar_unggulan %}
-        <div class="work lp-selection-panel" id="panel-kamar-terpilih" aria-live="polite">
+        <div class="work lp-selection-panel reveal" id="panel-kamar-terpilih" aria-live="polite">
           <div id="lp-sel-media" class="lp-selection-media" {% if not kamar_unggulan.foto %}hidden{% endif %}>
             <img id="lp-sel-img" {% if kamar_unggulan.foto %}src="{{ kamar_unggulan.foto.url }}" alt="Foto Kamar {{ kamar_unggulan.nomor }}"{% else %}alt=""{% endif %}>
           </div>
@@ -336,28 +336,28 @@
     <section class="piece-6" id="biaya-jadwal" aria-labelledby="lp-biaya-title">
       <h2 id="lp-biaya-title" class="heading">Biaya &amp; jadwal</h2>
       <div class="records lp-specs-grid">
-        <div class="lp-spec-col">
+        <div class="lp-spec-col reveal">
           <h3>Tarif sewa</h3>
           <p class="lp-spec-value">{{ tarif_bulanan|rupiah }} / bulan</p>
           <p>
             Tarif flat per kamar. Pembayaran awal tiga bulan sebesar {{ bayar_awal_tiga_bulan|rupiah }} saat mulai menempati kamar.
           </p>
         </div>
-        <div class="lp-spec-col">
+        <div class="lp-spec-col reveal">
           <h3>Tagihan &amp; pengingat</h3>
           <p class="lp-spec-value">Terbit H-7</p>
           <p>
             Tagihan dibuat tujuh hari sebelum jatuh tempo. Pengingat dikirim di dalam aplikasi pada H-3, H-1, Hari H, dan H+1.
           </p>
         </div>
-        <div class="lp-spec-col">
+        <div class="lp-spec-col reveal">
           <h3>Cara bayar</h3>
           <p class="lp-spec-value">Transfer atau QRIS</p>
           <p>
             Unggah bukti transfer bank atau QRIS statis untuk diverifikasi pengelola. Simulator gateway lokal tersedia khusus untuk demo sistem.
           </p>
         </div>
-        <div class="lp-spec-col">
+        <div class="lp-spec-col reveal">
           <h3>Batas waktu aduan (SLA)</h3>
           <ul class="lp-sla-list">
             <li><strong>Tinggi:</strong> 2 jam respons, 24 jam selesai</li>
@@ -370,7 +370,7 @@
 
     <!-- 7. ALUR & FASILITAS -->
     <section class="piece-7" aria-labelledby="lp-alur-title">
-      <div class="work lp-route-card">
+      <div class="work lp-route-card reveal">
         <h2 id="lp-alur-title">Dari pilih kamar sampai menempati</h2>
         <ol class="lp-route-steps">
           <li><strong>Pilih kamar kosong</strong> dari daftar {{ total_kamar }} kamar di atas untuk melihat rinciannya.</li>
@@ -384,7 +384,7 @@
         Setelah menjadi penghuni aktif, seluruh catatan tagihan, notifikasi jatuh tempo, bukti pembayaran, dan tindak lanjut tiket tersimpan di satu tempat.
       </p>
 
-      <div class="other lp-facilities-panel">
+      <div class="other lp-facilities-panel reveal">
         <h3>Fasilitas kamar</h3>
         <ul class="lp-facilities-list">
           {% for item in opsi_fasilitas %}
@@ -408,7 +408,7 @@
         </p>
       </div>
 
-      <div class="records lp-composer">
+      <div class="records lp-composer reveal">
         <div class="lp-field-row">
           <div class="lp-field">
             <label for="lp-wa-room">Pilih kamar kosong</label>
