@@ -81,8 +81,13 @@ body:has(.lp-page) {
 /* ==================== 1. OPENING (TABLETOP) ==================== */
 
 .lp-opening-shell {
-  background: var(--lp-bg);
-  padding-block-end: clamp(1.5rem, 4vw, 3rem);
+  width: 100%;
+  background:
+    radial-gradient(ellipse 42% 65% at 8% 12%, rgba(13, 148, 136, 0.085) 0%, transparent 64%),
+    radial-gradient(ellipse 36% 55% at 92% 88%, rgba(245, 158, 11, 0.075) 0%, transparent 62%),
+    linear-gradient(180deg, #ebf6f4 0%, #f5faf9 58%, var(--lp-bg) 100%);
+  border-block-end: 1px solid var(--lp-teal-tint);
+  padding-block-end: clamp(1.5rem, 3.2vw, 2.5rem);
 }
 
 .ts-tabletop {
@@ -92,12 +97,13 @@ body:has(.lp-page) {
   --space: clamp(1.25rem, 3.6vw, 4.5rem);
   max-inline-size: var(--lp-max);
   margin-inline: auto;
-  min-block-size: min(92svh, 60rem);
-  padding: clamp(1.25rem, 3vw, 3rem) var(--space) clamp(2rem, 4vw, 3.5rem);
-  gap: clamp(1rem, 1.8vw, 2rem) clamp(1rem, 2vw, 2.5rem);
+  min-block-size: min(76svh, 44rem);
+  padding: clamp(1.5rem, 3vw, 2.75rem) var(--space) clamp(1.75rem, 3.5vw, 2.75rem);
+  gap: clamp(1rem, 1.8vw, 1.75rem) clamp(1rem, 2vw, 2.5rem);
   align-items: start;
+  align-content: center;
   grid-template-columns: minmax(0, 1.85fr) minmax(0.5rem, 0.15fr) minmax(17rem, 1fr);
-  grid-template-rows: auto auto 1fr auto;
+  grid-template-rows: auto auto minmax(0, auto) auto;
   grid-template-areas:
     "work . title"
     "work . context"
@@ -140,14 +146,14 @@ body:has(.lp-page) {
   flex-direction: column;
   align-items: start;
   justify-self: start;
-  align-self: end;
+  align-self: start;
   gap: 0.45rem;
   font-family: var(--lp-font-display);
   font-size: 1rem;
   font-weight: 600;
   line-height: 1.35;
   color: var(--lp-ink);
-  padding-block-start: 1.25rem;
+  padding-block-start: 0.75rem;
 }
 
 .ts-tabletop > .menu > a,
@@ -941,6 +947,10 @@ body:has(.lp-page) {
   font-size: 0.9375rem;
   color: var(--lp-muted);
   margin: 0.3rem 0 0;
+}
+
+.lp-selection-status-wrap {
+  margin-block-start: 0.65rem;
 }
 
 .lp-selection-price-block {

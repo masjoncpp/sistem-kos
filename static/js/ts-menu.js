@@ -11,6 +11,7 @@ for (const nav of document.querySelectorAll("nav[data-ts-menu]")) (function rout
   trigger.className='ts-fold';
   trigger.type='button';
   trigger.hidden=true;
+  trigger.setAttribute('aria-expanded','false');
   const name=nav.dataset.tsMenu || (nav.matches(':lang(de)')?'Menü':'Menu');
   trigger.setAttribute('aria-label',name);
   const label=doc.createElement('span');
@@ -95,6 +96,7 @@ for (const nav of document.querySelectorAll("nav[data-ts-menu]")) (function rout
   }
   const close=()=>{if(open())panel.hidePopover()};
   panel.addEventListener('beforetoggle',e=>{
+    trigger.setAttribute('aria-expanded',e.newState==='open'?'true':'false');
     if(e.newState==='open') {
       place();
       win.addEventListener('scroll',close,{passive:true});

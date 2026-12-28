@@ -42,17 +42,17 @@
 </form>
 
 <section class="mt-7 pt-6 border-t border-slate-200/80">
-  <p class="section-kicker">01 &middot; Ringkasan Pendapatan</p>
+  <p class="section-kicker">Ringkasan Pendapatan</p>
   <h2 class="font-judul text-xl font-extrabold text-ink mt-0.5 flex items-center gap-2">
     <i data-lucide="wallet" class="w-5 h-5 text-primary"></i> Pemasukan Tagihan Lunas ({{ rekap.periode_label }})
   </h2>
 
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 mt-4">
-    <div class="reveal lg:col-span-6 hero-mesh rounded-3xl p-6 sm:p-7 text-white shadow-lg shadow-teal-900/15 flex flex-col justify-between">
+    <div class="reveal lg:col-span-6 hero-mesh rounded-3xl p-6 sm:p-7 text-white shadow-lg shadow-teal-900/15 flex flex-col justify-between min-w-0">
       <div class="flex items-start justify-between gap-3">
-        <div>
+        <div class="min-w-0 flex-1">
           <p class="font-ui text-xs font-bold uppercase tracking-wider text-teal-100">Total Pemasukan Lunas</p>
-          <p data-count-up data-count-up-value="{{ rekap.pemasukan }}" data-count-up-format="rupiah" class="font-ui text-4xl sm:text-5xl font-extrabold text-white mt-2 tracking-tight leading-none">{{ rekap.pemasukan|rupiah }}</p>
+          <p data-count-up data-count-up-value="{{ rekap.pemasukan }}" data-count-up-format="rupiah" class="font-ui text-3xl sm:text-4xl xl:text-5xl font-extrabold text-white mt-2 tracking-tight leading-none break-words">{{ rekap.pemasukan|rupiah }}</p>
         </div>
         <span class="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0 text-amber-300">
           <i data-lucide="wallet" class="w-6 h-6"></i>
@@ -100,7 +100,7 @@
 </section>
 
 <section class="mt-7 pt-6 border-t border-slate-200/80">
-  <p class="section-kicker">02 &middot; Status Tagihan &amp; Okupansi</p>
+  <p class="section-kicker">Status Tagihan &amp; Okupansi</p>
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-3">
     <div class="reveal neu-card rounded-2xl p-5 sm:p-6">
       <div class="flex items-center justify-between gap-2">
@@ -167,7 +167,7 @@
 </section>
 
 <section class="mt-7 pt-6 border-t border-slate-200/80">
-  <p class="section-kicker">03 &middot; Pemeliharaan Fasilitas</p>
+  <p class="section-kicker">Pemeliharaan Fasilitas</p>
   <div class="reveal neu-card rounded-2xl p-5 sm:p-6 mt-3">
     <h2 class="font-judul text-lg font-extrabold text-ink flex items-center gap-2">
       <i data-lucide="ticket" class="w-5 h-5 text-primary"></i> Ringkasan Tiket Aduan ({{ rekap.periode_label }})
@@ -196,7 +196,7 @@
 </section>
 
 <section class="mt-7 pt-6 border-t border-slate-200/80">
-  <p class="section-kicker">04 &middot; Rincian Transaksi Periode</p>
+  <p class="section-kicker">Rincian Transaksi Periode</p>
   <div class="reveal neu-card rounded-2xl overflow-hidden mt-3">
     <div class="px-5 py-4 border-b border-slate-100 bg-white/80 flex items-center justify-between gap-2">
       <h2 class="font-judul text-lg font-extrabold text-ink">Daftar Tagihan ({{ rekap.periode_label }})</h2>

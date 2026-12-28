@@ -9,9 +9,11 @@
     <h1 class="font-judul text-3xl sm:text-4xl font-extrabold tracking-tight text-ink mt-1">Booking Survei</h1>
     <p class="font-body text-muted text-base leading-relaxed mt-1">Permintaan survei kamar dikonfirmasi maksimal 24 jam sejak diajukan (BR-04).</p>
   </div>
+  {% if booking_list or is_pengelola_user %}
   <a href="{% url 'katalog_alias' %}" class="self-start sm:self-auto inline-flex items-center gap-1.5 font-ui text-xs sm:text-sm font-bold bg-white hover:bg-teal-50 border border-slate-200 text-primary-dark px-4 py-2.5 rounded-xl shadow-xs transition-colors">
     <i data-lucide="home" class="w-4 h-4"></i> Lihat Katalog Kamar
   </a>
+  {% endif %}
 </div>
 
 {% if booking_list %}
@@ -154,10 +156,17 @@
     <i data-lucide="calendar-check" class="w-10 h-10"></i>
   </div>
   <h2 class="font-judul text-xl font-extrabold text-ink mt-4">Belum ada permintaan booking survei</h2>
-  <p class="mt-2 text-sm text-muted max-w-md mx-auto">Pilih kamar kosong dari katalog untuk menjadwalkan kunjungan survei bersama pengelola kos.</p>
-  <a href="{% url 'katalog_alias' %}" class="mt-5 inline-flex items-center gap-2 font-ui text-sm font-bold bg-primary hover:bg-primary-dark text-white px-5 py-2.5 rounded-xl shadow-sm">
-    <i data-lucide="home" class="w-4 h-4"></i> Lihat Katalog Kamar
-  </a>
+  {% if is_pengelola_user %}
+    <p class="mt-2 text-sm text-muted max-w-md mx-auto">Permintaan jadwal kunjungan survei dari calon penghuni akan tampil di sini untuk dikonfirmasi maksimal dalam 24 jam.</p>
+    <a href="{% url 'dashboard_pemilik' %}" class="mt-5 inline-flex items-center gap-2 font-ui text-sm font-bold bg-primary hover:bg-primary-dark text-white px-5 py-2.5 rounded-xl shadow-sm">
+      <i data-lucide="chart-column" class="w-4 h-4"></i> Kembali ke Dashboard
+    </a>
+  {% else %}
+    <p class="mt-2 text-sm text-muted max-w-md mx-auto">Pilih kamar kosong dari katalog untuk menjadwalkan kunjungan survei bersama pengelola kos.</p>
+    <a href="{% url 'katalog_alias' %}" class="mt-5 inline-flex items-center gap-2 font-ui text-sm font-bold bg-primary hover:bg-primary-dark text-white px-5 py-2.5 rounded-xl shadow-sm">
+      <i data-lucide="home" class="w-4 h-4"></i> Pilih Kamar di Katalog
+    </a>
+  {% endif %}
 </div>
 {% endif %}
 {% endblock %}

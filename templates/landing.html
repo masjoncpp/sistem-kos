@@ -271,7 +271,7 @@
             <div>
               <h3 id="lp-sel-title" class="lp-selection-title">Kamar {{ kamar_unggulan.nomor }}</h3>
               <p id="lp-sel-sub" class="lp-selection-sub">Tipe {{ kamar_unggulan.tipe }} &middot; Kost Bapak Sugiono, Kota Semarang</p>
-              <div style="margin-top: 0.65rem;">
+              <div class="lp-selection-status-wrap">
                 <span id="lp-sel-status" class="lp-status-pill {% if kamar_unggulan.status == 'Kosong' %}lp-status-vacant{% else %}lp-status-full{% endif %}">
                   <span class="lp-status-dot" aria-hidden="true"></span>{{ kamar_unggulan.status }}
                 </span>

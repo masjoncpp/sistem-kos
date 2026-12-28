@@ -43,11 +43,11 @@
 {% endif %}
 
 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5 mt-6">
-  <div class="reveal neu-card card-accent-teal rounded-2xl p-5 flex flex-col justify-between">
-    <div class="flex items-start justify-between gap-3">
-      <div class="min-w-0">
+  <div class="reveal neu-card card-accent-teal rounded-2xl p-5 flex flex-col justify-between min-w-0">
+    <div class="flex items-start justify-between gap-2.5">
+      <div class="min-w-0 flex-1">
         <p class="section-kicker">Pemasukan Bulan Ini</p>
-        <p data-count-up data-count-up-value="{{ rekap.pemasukan_bulan_berjalan }}" data-count-up-format="rupiah" class="font-ui text-2xl sm:text-3xl font-extrabold text-ink mt-2 tracking-tight leading-none">{{ rekap.pemasukan_bulan_berjalan|rupiah }}</p>
+        <p data-count-up data-count-up-value="{{ rekap.pemasukan_bulan_berjalan }}" data-count-up-format="rupiah" class="font-ui text-2xl xl:text-[28px] font-extrabold text-ink mt-2 tracking-tight leading-tight break-words">{{ rekap.pemasukan_bulan_berjalan|rupiah }}</p>
       </div>
       <span class="w-11 h-11 rounded-2xl bg-teal-50 border border-teal-200/70 text-primary flex items-center justify-center shrink-0 shadow-xs">
         <i data-lucide="wallet" class="w-5 h-5"></i>
