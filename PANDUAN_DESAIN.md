@@ -138,6 +138,15 @@ Beranda publik (`/`, saat tidak ada filter aktif) memakai arah desain **tabletop
 | `--lp-font-display` / `--lp-font-body` | Plus Jakarta Sans (fallback Nunito) / Inter | Judul/UI/angka dan teks isi beranda |
 | `--lp-max` | `90rem` | Lebar maksimum konten di dalam band full-bleed |
 
+### Tekstur permukaan opening (`static/img/`)
+
+Tekstur opening bersifat statis (tanpa animasi, tidak mengganggu `prefers-reduced-motion`) dan disajikan langsung dari folder `static/img/` sebagai SVG ringan:
+
+| Nama tekstur | File sumber | Pemakaian |
+| --- | --- | --- |
+| Tekstur kertas halus (*paper grain*) | `static/img/tekstur-kertas.svg` | Latar mint pucat `.lp-opening-shell::before` dipadukan vignette radial lembut agar area kerja terasa bertekstur tanpa mengurangi kontras teks |
+| Tekstur serat meja (*woven fiber*) | `static/img/tekstur-meja.svg` | Permukaan meja teal `.lp-table-surface::before` dipadukan highlight tepi atas dan bayangan halus tepi bawah agar terasa nyata di belakang lembar kartu putih |
+
 ## Komponen TasteSkill (`ts-menu` dan `ts-transition`)
 
 - **`ts-menu` (`static/css/ts-menu.css`, `static/js/ts-menu.js`):** dipasang pada `<nav class="menu" data-ts-menu="Menu">` di `templates/landing.html`. Di layar lebar tautan tampil datar; pada lebar `<= 760px` bila tautan padat/melipat, tautan diringkas ke tombol lipat `button.ts-fold` (dengan status `aria-expanded`) dan panel `popover="auto"` (`.ts-routes`). Tautan bertanda `data-ts-keep` (seperti *Masuk* / *Dashboard*) tetap diprioritaskan tampil bila ruang cukup.
