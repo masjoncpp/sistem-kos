@@ -46,13 +46,15 @@ def buat_hunian(penghuni, kamar, masuk=None):
     )
 
 
-def buat_tagihan(penghuni, kamar, periode="2026-12", status="Menunggu"):
+def buat_tagihan(
+    penghuni, kamar, periode="2026-12", status="Menunggu", jatuh_tempo=None
+):
     return Tagihan.objects.create(
         penghuni=penghuni,
         kamar=kamar,
         periode=periode,
         jumlah=550000,
-        jatuh_tempo=date(2026, 12, 28),
+        jatuh_tempo=jatuh_tempo or (timezone.now().date() + timedelta(days=10)),
         status=status,
     )
 
