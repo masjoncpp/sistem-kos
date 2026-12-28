@@ -386,4 +386,54 @@
   }
 
   updateComposer();
+
+  /* ---------- 3. Sticky mini navigation setelah melewati opening ---------- */
+
+  var openingShell = document.getElementById("top");
+  var stickyNav = document.getElementById("lp-sticky-nav");
+
+  if (openingShell && stickyNav) {
+    var stickyShown = null;
+
+    function setStickyVisible(show) {
+      if (show === stickyShown) return;
+      stickyShown = show;
+      stickyNav.classList.toggle("is-visible", show);
+      stickyNav.setAttribute("aria-hidden", show ? "false" : "true");
+      if (show) {
+        stickyNav.removeAttribute("inert");
+      } else {
+        stickyNav.setAttribute("inert", "");
+        var openPopover = stickyNav.querySelector(".ts-routes:popover-open");
+        if (openPopover && typeof openPopover.hidePopover === "function") {
+          try {
+            openPopover.hidePopover();
+          } catch (_) {
+            /* abaikan */
+          }
+        }
+      }
+    }
+
+    function syncStickyByRect() {
+      var rect = openingShell.getBoundingClientRect();
+      setStickyVisible(rect.bottom <= 0);
+    }
+
+    if (typeof window.IntersectionObserver === "function") {
+      var navObserver = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            setStickyVisible(!entry.isIntersecting && entry.boundingClientRect.bottom <= 0);
+          });
+        },
+        { threshold: 0 }
+      );
+      navObserver.observe(openingShell);
+    }
+
+    window.addEventListener("scroll", syncStickyByRect, { passive: true });
+    window.addEventListener("resize", syncStickyByRect, { passive: true });
+    syncStickyByRect();
+  }
 })();
