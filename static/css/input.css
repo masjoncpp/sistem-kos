@@ -129,7 +129,7 @@ body {
   background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 55%, #60a5fa 100%);
 }
 
-/* Band hero full-bleed dengan gradient teal berlapis, radial glow lembut, dan pola titik */
+/* Band hero full-bleed dengan gradient teal berlapis dan radial glow lembut */
 .hero-band {
   background-color: #0f766e;
   background-image:
@@ -137,9 +137,8 @@ body {
     radial-gradient(ellipse 40% 56% at 88% 16%, rgba(94, 234, 212, 0.22) 0%, transparent 60%),
     radial-gradient(ellipse 38% 58% at 78% 88%, rgba(245, 158, 11, 0.22) 0%, transparent 60%),
     radial-gradient(ellipse 32% 48% at 22% 92%, rgba(251, 191, 36, 0.14) 0%, transparent 58%),
-    radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px),
     linear-gradient(125deg, #0b5d56 0%, #0f766e 38%, #0d9488 68%, #115e59 100%);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 24px 24px, 100% 100%;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
 }
 
 /* Lapisan aksen titik lebih besar pada area dekoratif hero */
@@ -188,4 +187,304 @@ body {
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* ===== Animasi paket lengkap Fase 6 =====
+   Semua keyframes hanya memakai transform dan opacity,
+   kecuali bilah okupansi yang memakai scaleX. */
+
+@keyframes kos-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes kos-drift {
+  0% {
+    transform: translate3d(-2%, -1%, 0) scale(1.06);
+  }
+  50% {
+    transform: translate3d(2%, 1.5%, 0) scale(1.12);
+  }
+  100% {
+    transform: translate3d(-2%, -1%, 0) scale(1.06);
+  }
+}
+
+@keyframes kos-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes kos-shimmer {
+  from {
+    transform: translateX(-130%) skewX(-12deg);
+  }
+  to {
+    transform: translateX(130%) skewX(-12deg);
+  }
+}
+
+@keyframes kos-pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.4);
+  }
+}
+
+@keyframes kos-pulse-badge {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes kos-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes kos-modal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes kos-modal-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes kos-flash-row {
+  0% {
+    background-color: rgba(13, 148, 136, 0.18);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+@keyframes kos-bar-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(var(--bar-scale, 1));
+  }
+}
+
+/* Kartu kaca hero naik turun perlahan */
+.animasi-float {
+  animation: kos-float 6s ease-in-out infinite;
+  animation-delay: var(--float-delay, 0s);
+}
+
+/* Lapisan dekorasi hero (gradient lembut dan pola titik) yang bergerak sangat pelan */
+.hero-drift {
+  position: absolute;
+  inset: -12%;
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse 34% 42% at 22% 30%, rgba(94, 234, 212, 0.22) 0%, transparent 62%),
+    radial-gradient(ellipse 28% 36% at 78% 70%, rgba(251, 191, 36, 0.16) 0%, transparent 60%),
+    radial-gradient(rgba(255, 255, 255, 0.13) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+  animation: kos-drift 26s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Elemen masuk dari bawah dengan delay bertahap */
+.fade-up {
+  animation: kos-fade-up 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+/* Kilau ringan pada tombol amber saat hover */
+.tombol-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.tombol-shimmer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.38) 50%,
+    transparent 100%
+  );
+  transform: translateX(-130%) skewX(-12deg);
+}
+.tombol-shimmer:hover::after,
+.tombol-shimmer:focus-visible::after {
+  animation: kos-shimmer 900ms ease;
+}
+
+/* Titik status kamar kosong berdenyut pelan */
+.pulse-dot {
+  animation: kos-pulse-dot 2.4s ease-in-out infinite;
+}
+
+/* Badge peringatan berdenyut lembut */
+.pulse-badge {
+  animation: kos-pulse-badge 2.6s ease-in-out infinite;
+}
+
+/* Notifikasi dan toast masuk dari kanan */
+.slide-in {
+  animation: kos-slide-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+/* Form dan modal membuka serta menutup dengan halus */
+.modal-in {
+  animation: kos-modal-in 200ms ease-out both;
+}
+.modal-out {
+  animation: kos-modal-out 180ms ease-in both;
+}
+
+/* Baris tabel baru berkedip lembut satu kali */
+.flash-row {
+  animation: kos-flash-row 1200ms ease-out 1;
+}
+
+/* Bilah okupansi terisi dari kiri memakai scaleX */
+.bar-fill {
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.bar-fill-aktif {
+  animation: kos-bar-fill 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--delay, 0ms);
+}
+
+/* Scroll reveal: hanya aktif bila class js ada di elemen html */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(12px);
+}
+.js .reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 500ms cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms),
+    transform 500ms cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms);
+}
+
+/* Baris tabel diberi highlight halus saat hover */
+.baris-tabel {
+  transition: background-color 180ms ease;
+}
+
+/* Angka sisa waktu SLA berubah dengan transisi halus */
+.sla-sisa-teks {
+  transition: opacity 200ms ease;
+}
+
+/* Toast keluar dari layar saat ditutup */
+.toast-keluar {
+  opacity: 0;
+  transform: translateX(28px);
+  transition:
+    opacity 200ms ease,
+    transform 200ms ease;
+}
+
+/* Input form mendapat ring teal yang membesar halus saat fokus */
+input:not([type="hidden"]):focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.18);
+}
+input,
+select,
+textarea {
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    background-color 180ms ease;
+}
+
+/* Tombol mengecil sedikit saat ditekan */
+button:not(:disabled):active,
+a.bg-accent:active,
+a.bg-primary:active {
+  transform: scale(0.97);
+}
+
+/* Matikan semua animasi bila pengguna memilih kurangi gerak */
+@media (prefers-reduced-motion: reduce) {
+  .animasi-float,
+  .hero-drift,
+  .fade-up,
+  .pulse-dot,
+  .pulse-badge,
+  .slide-in,
+  .modal-in,
+  .modal-out,
+  .flash-row,
+  .bar-fill-aktif,
+  .tombol-shimmer::after {
+    animation: none !important;
+  }
+  .js .reveal {
+    opacity: 1;
+    transform: none;
+  }
+  .bar-fill {
+    transform: scaleX(var(--bar-scale, 1));
+  }
+  button:not(:disabled):active,
+  a.bg-accent:active,
+  a.bg-primary:active {
+    transform: none;
+  }
+  .toast-keluar {
+    transition: none;
+  }
 }
