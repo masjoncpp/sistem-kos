@@ -10,11 +10,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&family=Nunito:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/output.css' %}">
+  {% block extra_head %}{% endblock %}
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 {% with current_url=request.resolver_match.url_name %}
 {% if current_url == 'katalog' or current_url == 'katalog_alias' or current_url == 'detail_kamar' or current_url == 'login' %}
 <body class="bg-bg font-body text-ink overflow-x-hidden min-h-screen flex flex-col">
+  {% block site_header %}
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-[0_2px_14px_-6px_rgba(15,23,42,0.08)]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       <a href="{% url 'katalog' %}" class="flex items-center gap-3 min-w-0 group">
@@ -140,10 +142,11 @@
       </div>
     </div>
   </header>
+  {% endblock %}
 
   {% block hero %}{% endblock %}
 
-  <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+  {% block main_wrapper_open %}<main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">{% endblock %}
 {% else %}
 <body class="neu-surface font-body text-ink overflow-x-hidden min-h-screen">
   <div class="flex flex-col md:flex-row min-h-screen">
@@ -335,15 +338,17 @@
       </div>
       {% endif %}
       {% block content %}{% endblock %}
-    </main>
+    {% block main_wrapper_close %}</main>{% endblock %}
 
 {% if current_url == 'katalog' or current_url == 'katalog_alias' or current_url == 'detail_kamar' or current_url == 'login' %}
+  {% block site_footer %}
   <footer class="border-t border-slate-200/80 bg-white mt-10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted font-ui">
       <p class="font-semibold text-ink">Kost Bapak Sugiono &middot; Kota Semarang</p>
       <p>10 Kamar Nyaman &middot; Tarif Rp550.000/bulan &middot; Sistem Pengelolaan Kos</p>
     </div>
   </footer>
+  {% endblock %}
 {% else %}
   </div>
 {% endif %}
