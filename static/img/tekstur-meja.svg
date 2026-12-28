@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <defs>
+    <pattern id="anyaman" width="8" height="8" patternUnits="userSpaceOnUse">
+      <path d="M0 1.5H8M0 5.5H8" stroke="#ffffff" stroke-opacity="0.065" stroke-width="0.8"/>
+      <path d="M1.5 0V8M5.5 0V8" stroke="#063632" stroke-opacity="0.11" stroke-width="0.8"/>
+      <path d="M0 3.5H4M4 7.5H8" stroke="#ffffff" stroke-opacity="0.04" stroke-width="0.6"/>
+      <path d="M3.5 0V4M7.5 4V8" stroke="#063632" stroke-opacity="0.07" stroke-width="0.6"/>
+    </pattern>
+    <filter id="serat" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.62 0.92" numOctaves="2" seed="7" stitchTiles="stitch" result="noise"/>
+      <feColorMatrix type="saturate" values="0" in="noise" result="gray"/>
+      <feComponentTransfer in="gray">
+        <feFuncA type="linear" slope="0.11" intercept="0"/>
+      </feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="160" height="160" fill="url(#anyaman)"/>
+  <rect width="160" height="160" filter="url(#serat)"/>
+</svg>
