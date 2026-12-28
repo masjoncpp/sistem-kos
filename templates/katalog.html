@@ -193,7 +193,7 @@
   </div>
 </div>
 
-<form id="panel-filter-katalog" method="get" action="{% url 'katalog_alias' %}" class="{% if not filter_aktif %}hidden sm:block{% endif %} card-elevated rounded-2xl p-4 sm:p-5 mt-3 sm:mt-6">
+<form id="panel-filter-katalog" data-animasi-modal method="get" action="{% url 'katalog_alias' %}" class="{% if not filter_aktif %}hidden sm:block{% endif %} card-elevated rounded-2xl p-4 sm:p-5 mt-3 sm:mt-6">
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
     <div class="lg:col-span-2">
       <label for="filter-status" class="block section-kicker mb-1.5">Status</label>
@@ -260,7 +260,7 @@
 {% if kamar_list %}
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 mt-5 sm:mt-6">
   {% for kamar in kamar_list %}
-  <article class="room-card rounded-2xl overflow-hidden flex flex-col group">
+  <article class="reveal room-card rounded-2xl overflow-hidden flex flex-col group">
     <div class="relative h-36 sm:h-48 overflow-hidden">
       {% if kamar.foto %}
         <img src="{{ kamar.foto.url }}" alt="Foto Kamar {{ kamar.nomor }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
@@ -281,7 +281,7 @@
         </span>
       {% else %}
         <span class="absolute top-3 right-3 inline-flex items-center gap-1.5 text-xs font-ui font-bold px-3 py-1 rounded-full bg-white/95 backdrop-blur-xs text-lunas border border-emerald-200 shadow-sm">
-          <span class="w-1.5 h-1.5 rounded-full bg-lunas"></span> Kosong
+          <span class="pulse-dot w-1.5 h-1.5 rounded-full bg-lunas"></span> Kosong
         </span>
       {% endif %}
     </div>
@@ -308,7 +308,7 @@
         {% endfor %}
       </div>
 
-      <a href="{% url 'detail_kamar' kamar.id %}" class="mt-4 inline-flex items-center justify-center gap-2 w-full min-h-[44px] font-ui text-sm font-bold bg-accent hover:bg-amber-600 text-white px-4 py-2.5 rounded-xl shadow-sm shadow-amber-500/20 hover:shadow-md transition-all">
+      <a href="{% url 'detail_kamar' kamar.id %}" class="tombol-shimmer mt-4 inline-flex items-center justify-center gap-2 w-full min-h-[44px] font-ui text-sm font-bold bg-accent hover:bg-amber-600 text-white px-4 py-2.5 rounded-xl shadow-sm shadow-amber-500/20 hover:shadow-md transition-all">
         <i data-lucide="eye" class="w-4 h-4"></i> Lihat Detail
       </a>
     </div>
@@ -316,7 +316,7 @@
   {% endfor %}
 </div>
 {% else %}
-<div class="card-elevated rounded-3xl p-8 sm:p-12 text-center mt-6">
+<div class="reveal card-elevated rounded-3xl p-8 sm:p-12 text-center mt-6">
   <div class="w-16 h-16 mx-auto rounded-2xl bg-teal-50 border border-teal-100 flex items-center justify-center text-primary">
     <i data-lucide="home" class="w-8 h-8"></i>
   </div>

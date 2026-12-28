@@ -3,7 +3,7 @@
 {% block title %}Hasil Simulasi | Kost Bapak Sugiono{% endblock %}
 
 {% block content %}
-<div class="max-w-md mx-auto neu-card {% if berhasil %}card-accent-green{% else %}card-accent-red{% endif %} rounded-3xl p-6 sm:p-8 mt-4 sm:mt-10 text-center">
+<div class="reveal max-w-md mx-auto neu-card {% if berhasil %}card-accent-green{% else %}card-accent-red{% endif %} rounded-3xl p-6 sm:p-8 mt-4 sm:mt-10 text-center">
   <div class="w-16 h-16 mx-auto rounded-2xl {% if berhasil %}bg-emerald-50 border-emerald-200 text-lunas{% else %}bg-red-50 border-red-200 text-terlambat{% endif %} border flex items-center justify-center">
     <i data-lucide="{% if berhasil %}check{% else %}x{% endif %}" class="w-8 h-8"></i>
   </div>

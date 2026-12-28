@@ -43,11 +43,11 @@
 {% endif %}
 
 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5 mt-6">
-  <div class="neu-card card-accent-teal rounded-2xl p-5 flex flex-col justify-between">
-    <div class="flex items-start justify-between gap-3">
-      <div class="min-w-0">
+  <div class="reveal neu-card card-accent-teal rounded-2xl p-5 flex flex-col justify-between min-w-0">
+    <div class="flex items-start justify-between gap-2.5">
+      <div class="min-w-0 flex-1">
         <p class="section-kicker">Pemasukan Bulan Ini</p>
-        <p class="font-ui text-2xl sm:text-3xl font-extrabold text-ink mt-2 tracking-tight leading-none">{{ rekap.pemasukan_bulan_berjalan|rupiah }}</p>
+        <p data-count-up data-count-up-value="{{ rekap.pemasukan_bulan_berjalan }}" data-count-up-format="rupiah" class="font-ui text-2xl xl:text-[28px] font-extrabold text-ink mt-2 tracking-tight leading-tight break-words">{{ rekap.pemasukan_bulan_berjalan|rupiah }}</p>
       </div>
       <span class="w-11 h-11 rounded-2xl bg-teal-50 border border-teal-200/70 text-primary flex items-center justify-center shrink-0 shadow-xs">
         <i data-lucide="wallet" class="w-5 h-5"></i>
@@ -59,11 +59,11 @@
     </div>
   </div>
 
-  <div class="neu-card {% if rekap.tagihan_terlambat > 0 %}card-accent-red{% elif rekap.tagihan_menunggu > 0 %}card-accent-amber{% else %}card-accent-green{% endif %} rounded-2xl p-5 flex flex-col justify-between">
+  <div class="reveal neu-card {% if rekap.tagihan_terlambat > 0 %}card-accent-red{% elif rekap.tagihan_menunggu > 0 %}card-accent-amber{% else %}card-accent-green{% endif %} rounded-2xl p-5 flex flex-col justify-between">
     <div class="flex items-start justify-between gap-3">
       <div class="min-w-0">
         <p class="section-kicker">Tagihan Belum Lunas</p>
-        <p class="font-ui text-3xl sm:text-4xl font-extrabold mt-2 tracking-tight leading-none {% if rekap.tagihan_terlambat > 0 %}text-terlambat{% else %}text-ink{% endif %}">{{ rekap.tagihan_menunggu }}</p>
+        <p data-count-up data-count-up-value="{{ rekap.tagihan_menunggu }}" data-count-up-format="angka" class="font-ui text-3xl sm:text-4xl font-extrabold mt-2 tracking-tight leading-none {% if rekap.tagihan_terlambat > 0 %}text-terlambat{% else %}text-ink{% endif %}">{{ rekap.tagihan_menunggu }}</p>
       </div>
       <span class="w-11 h-11 rounded-2xl {% if rekap.tagihan_terlambat > 0 %}bg-red-50 border-red-200/80 text-terlambat{% elif rekap.tagihan_menunggu > 0 %}bg-amber-50 border-amber-200/80 text-menunggu{% else %}bg-emerald-50 border-emerald-200/80 text-lunas{% endif %} border flex items-center justify-center shrink-0 shadow-xs">
         <i data-lucide="receipt" class="w-5 h-5"></i>
@@ -75,7 +75,7 @@
           <i data-lucide="check" class="w-3 h-3"></i> Semua lancar
         </span>
       {% elif rekap.tagihan_terlambat > 0 %}
-        <span class="inline-flex items-center gap-1 font-ui font-bold px-2.5 py-0.5 rounded-full bg-red-50 text-terlambat border border-red-200">{{ rekap.tagihan_terlambat }} terlambat</span>
+        <span class="pulse-badge inline-flex items-center gap-1 font-ui font-bold px-2.5 py-0.5 rounded-full bg-red-50 text-terlambat border border-red-200">{{ rekap.tagihan_terlambat }} terlambat</span>
       {% else %}
         <span class="inline-flex items-center gap-1 font-ui font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-menunggu border border-amber-200">Perlu pantauan</span>
       {% endif %}
@@ -83,13 +83,11 @@
     </div>
   </div>
 
-  <div class="neu-card card-accent-teal rounded-2xl p-5 flex flex-col justify-between">
+  <div class="reveal neu-card card-accent-teal rounded-2xl p-5 flex flex-col justify-between">
     <div class="flex items-start justify-between gap-3">
       <div class="min-w-0">
         <p class="section-kicker">Kamar Terisi</p>
-        <p class="font-ui text-3xl sm:text-4xl font-extrabold text-ink mt-2 tracking-tight leading-none">
-          {{ rekap.kamar_terisi }}<span class="text-lg sm:text-xl font-bold text-muted"> / {{ rekap.total_kamar }}</span>
-        </p>
+        <p data-count-up data-count-up-value="{{ rekap.kamar_terisi }}" data-count-up-format="angka" class="font-ui text-3xl sm:text-4xl font-extrabold text-ink mt-2 tracking-tight leading-none"><span data-count-up-angka>{{ rekap.kamar_terisi }}</span><span class="text-lg sm:text-xl font-bold text-muted"> / {{ rekap.total_kamar }}</span></p>
       </div>
       <span class="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200/70 text-primary-dark flex items-center justify-center shrink-0 shadow-xs">
         <i data-lucide="bed-double" class="w-5 h-5"></i>
@@ -101,11 +99,11 @@
     </div>
   </div>
 
-  <div class="neu-card {% if rekap.tiket_lewat_sla > 0 %}card-accent-red{% else %}card-accent-blue{% endif %} rounded-2xl p-5 flex flex-col justify-between">
+  <div class="reveal neu-card {% if rekap.tiket_lewat_sla > 0 %}card-accent-red{% else %}card-accent-blue{% endif %} rounded-2xl p-5 flex flex-col justify-between">
     <div class="flex items-start justify-between gap-3">
       <div class="min-w-0">
         <p class="section-kicker">Tiket Open</p>
-        <p class="font-ui text-3xl sm:text-4xl font-extrabold mt-2 tracking-tight leading-none {% if rekap.tiket_lewat_sla > 0 %}text-terlambat{% else %}text-ink{% endif %}">{{ rekap.tiket_open }}</p>
+        <p data-count-up data-count-up-value="{{ rekap.tiket_open }}" data-count-up-format="angka" class="font-ui text-3xl sm:text-4xl font-extrabold mt-2 tracking-tight leading-none {% if rekap.tiket_lewat_sla > 0 %}text-terlambat{% else %}text-ink{% endif %}">{{ rekap.tiket_open }}</p>
       </div>
       <span class="w-11 h-11 rounded-2xl {% if rekap.tiket_lewat_sla > 0 %}bg-red-50 border-red-200/80 text-terlambat{% else %}bg-blue-50 border-blue-200/80 text-rendah{% endif %} border flex items-center justify-center shrink-0 shadow-xs">
         <i data-lucide="ticket" class="w-5 h-5"></i>
@@ -113,7 +111,7 @@
     </div>
     <div class="mt-4 pt-3 border-t border-slate-100/90 flex items-center flex-wrap gap-2 text-xs">
       {% if rekap.tiket_lewat_sla > 0 %}
-        <span class="inline-flex items-center gap-1 font-ui font-bold px-2.5 py-0.5 rounded-full bg-red-50 text-terlambat border border-red-200">{{ rekap.tiket_lewat_sla }} lewat SLA</span>
+        <span class="pulse-badge inline-flex items-center gap-1 font-ui font-bold px-2.5 py-0.5 rounded-full bg-red-50 text-terlambat border border-red-200">{{ rekap.tiket_lewat_sla }} lewat SLA</span>
       {% else %}
         <span class="inline-flex items-center gap-1 font-ui font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-lunas border border-emerald-100">SLA aman</span>
       {% endif %}
@@ -123,7 +121,7 @@
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mt-6">
-  <div class="lg:col-span-2 neu-card rounded-2xl p-5 sm:p-6 min-w-0 flex flex-col">
+  <div class="reveal lg:col-span-2 neu-card rounded-2xl p-5 sm:p-6 min-w-0 flex flex-col">
     <div class="flex items-start justify-between flex-wrap gap-3">
       <div>
         <p class="section-kicker">Tren Pendapatan</p>
@@ -143,7 +141,7 @@
     </div>
   </div>
 
-  <div class="neu-card rounded-2xl p-5 sm:p-6 min-w-0 flex flex-col justify-between">
+  <div class="reveal neu-card rounded-2xl p-5 sm:p-6 min-w-0 flex flex-col justify-between">
     <div class="flex items-start justify-between gap-2">
       <div>
         <p class="section-kicker">Ketersediaan Unit</p>
@@ -180,7 +178,7 @@
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-6">
-  <div class="neu-card rounded-2xl p-5 min-w-0 flex flex-col">
+  <div class="reveal neu-card rounded-2xl p-5 min-w-0 flex flex-col">
     <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
       <div>
         <p class="section-kicker">Keuangan</p>
@@ -205,7 +203,7 @@
         </thead>
         <tbody class="divide-y divide-slate-100">
           {% for item in tagihan_terbaru %}
-          <tr class="odd:bg-white even:bg-slate-50/60 hover:bg-teal-50/40 transition-colors">
+          <tr class="baris-tabel odd:bg-white even:bg-slate-50/60 hover:bg-teal-50/40">
             <td class="py-2 pr-2 font-ui font-semibold text-ink whitespace-nowrap">{{ item.periode }}</td>
             <td class="py-2 pr-2 text-slate-600 whitespace-nowrap">Kamar {{ item.kamar.nomor }}</td>
             <td class="py-2 pr-2 text-slate-700">{{ item.penghuni.username }}</td>
@@ -261,7 +259,7 @@
     {% endif %}
   </div>
 
-  <div class="neu-card rounded-2xl p-5 min-w-0 flex flex-col">
+  <div class="reveal neu-card rounded-2xl p-5 min-w-0 flex flex-col">
     <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
       <div>
         <p class="section-kicker">Pemeliharaan &amp; SLA</p>
@@ -320,7 +318,7 @@
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-6">
-  <div class="neu-card rounded-2xl p-5 min-w-0 flex flex-col">
+  <div class="reveal neu-card rounded-2xl p-5 min-w-0 flex flex-col">
     <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
       <div>
         <p class="section-kicker">Riwayat Transaksi</p>
@@ -343,7 +341,7 @@
         </thead>
         <tbody class="divide-y divide-slate-100">
           {% for bayar in pembayaran_terbaru %}
-          <tr class="odd:bg-white even:bg-slate-50/60 hover:bg-teal-50/40 transition-colors">
+          <tr class="baris-tabel odd:bg-white even:bg-slate-50/60 hover:bg-teal-50/40">
             <td class="py-2 pr-2">
               <p class="font-ui text-xs font-bold text-ink leading-snug">{{ bayar.order_id }}</p>
               <p class="text-[11px] text-muted">{{ bayar.tagihan.penghuni.username }}</p>
@@ -407,7 +405,7 @@
     {% endif %}
   </div>
 
-  <div class="neu-card rounded-2xl p-5 min-w-0 flex flex-col">
+  <div class="reveal neu-card rounded-2xl p-5 min-w-0 flex flex-col">
     <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
       <div>
         <p class="section-kicker">Aktivitas Sistem</p>

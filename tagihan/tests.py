@@ -290,6 +290,10 @@ class LayananTagihanDanAlurWebTest(TestCase):
         )
 
     def test_kirim_pengingat_dan_tandai_terlambat(self):
+        Tagihan.objects.filter(pk=self.tagihan.pk).update(
+            jatuh_tempo=timezone.now().date() + timedelta(days=10)
+        )
+        self.tagihan.refresh_from_db()
         services._buat_jadwal_pengingat(self.tagihan)
         JadwalPengingat.objects.filter(
             tagihan=self.tagihan, jenis=JadwalPengingat.Jenis.H_MIN_3

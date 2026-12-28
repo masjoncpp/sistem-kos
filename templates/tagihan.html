@@ -21,49 +21,49 @@
 </div>
 
 <div id="ringkasan-tagihan" data-periode-ini="{{ periode_ini }}" class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
-  <div class="neu-card card-accent-green rounded-2xl p-5 flex flex-col justify-between">
-    <div class="flex items-start justify-between gap-3">
-      <div>
-        <p class="section-kicker text-lunas">Lunas &middot; {{ periode_ini }}</p>
-        <p id="ringkasan-lunas-nominal" class="font-ui text-2xl sm:text-3xl font-extrabold text-ink mt-1.5 leading-none">Rp0</p>
+  <div class="reveal neu-card card-accent-green rounded-2xl p-4 sm:p-5 flex flex-col justify-between min-w-0">
+    <div class="flex items-start justify-between gap-2.5">
+      <div class="min-w-0 flex-1">
+        <p class="section-kicker text-lunas truncate">Lunas &middot; {{ periode_ini }}</p>
+        <p id="ringkasan-lunas-nominal" class="font-ui text-xl sm:text-2xl xl:text-3xl font-extrabold text-ink mt-1.5 leading-tight tracking-tight break-words">Rp0</p>
       </div>
-      <span class="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-lunas flex items-center justify-center shrink-0">
+      <span class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-lunas flex items-center justify-center shrink-0">
         <i data-lucide="check" class="w-5 h-5"></i>
       </span>
     </div>
-    <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs font-ui">
+    <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between flex-wrap gap-1.5 text-xs font-ui">
       <span id="ringkasan-lunas-jumlah" class="inline-flex items-center gap-1 font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-lunas border border-emerald-100">0 tagihan lunas</span>
       <span id="ringkasan-lunas-semua" class="text-muted">Periode berjalan</span>
     </div>
   </div>
 
-  <div class="neu-card card-accent-amber rounded-2xl p-5 flex flex-col justify-between">
-    <div class="flex items-start justify-between gap-3">
-      <div>
-        <p class="section-kicker text-menunggu">Menunggu &middot; {{ periode_ini }}</p>
-        <p id="ringkasan-menunggu-nominal" class="font-ui text-2xl sm:text-3xl font-extrabold text-ink mt-1.5 leading-none">Rp0</p>
+  <div class="reveal neu-card card-accent-amber rounded-2xl p-4 sm:p-5 flex flex-col justify-between min-w-0">
+    <div class="flex items-start justify-between gap-2.5">
+      <div class="min-w-0 flex-1">
+        <p class="section-kicker text-menunggu truncate">Menunggu &middot; {{ periode_ini }}</p>
+        <p id="ringkasan-menunggu-nominal" class="font-ui text-xl sm:text-2xl xl:text-3xl font-extrabold text-ink mt-1.5 leading-tight tracking-tight break-words">Rp0</p>
       </div>
-      <span class="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-200/80 text-menunggu flex items-center justify-center shrink-0">
+      <span class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-amber-50 border border-amber-200/80 text-menunggu flex items-center justify-center shrink-0">
         <i data-lucide="clock" class="w-5 h-5"></i>
       </span>
     </div>
-    <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs font-ui">
+    <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between flex-wrap gap-1.5 text-xs font-ui">
       <span id="ringkasan-menunggu-jumlah" class="inline-flex items-center gap-1 font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-menunggu border border-amber-100">0 tagihan menunggu</span>
       <span class="text-muted">Termasuk verifikasi</span>
     </div>
   </div>
 
-  <div id="kartu-terlambat" class="neu-card card-accent-red rounded-2xl p-5 flex flex-col justify-between">
-    <div class="flex items-start justify-between gap-3">
-      <div>
-        <p class="section-kicker text-terlambat">Terlambat &middot; {{ periode_ini }}</p>
-        <p id="ringkasan-terlambat-nominal" class="font-ui text-2xl sm:text-3xl font-extrabold text-ink mt-1.5 leading-none">Rp0</p>
+  <div id="kartu-terlambat" class="reveal neu-card card-accent-red rounded-2xl p-4 sm:p-5 flex flex-col justify-between min-w-0">
+    <div class="flex items-start justify-between gap-2.5">
+      <div class="min-w-0 flex-1">
+        <p class="section-kicker text-terlambat truncate">Terlambat &middot; {{ periode_ini }}</p>
+        <p id="ringkasan-terlambat-nominal" class="font-ui text-xl sm:text-2xl xl:text-3xl font-extrabold text-ink mt-1.5 leading-tight tracking-tight break-words">Rp0</p>
       </div>
-      <span class="w-11 h-11 rounded-2xl bg-red-50 border border-red-200/80 text-terlambat flex items-center justify-center shrink-0">
+      <span class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-red-50 border border-red-200/80 text-terlambat flex items-center justify-center shrink-0">
         <i data-lucide="triangle-alert" class="w-5 h-5"></i>
       </span>
     </div>
-    <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs font-ui">
+    <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between flex-wrap gap-1.5 text-xs font-ui">
       <span id="ringkasan-terlambat-jumlah" class="inline-flex items-center gap-1 font-bold px-2.5 py-0.5 rounded-full bg-red-50 text-terlambat border border-red-100">0 tagihan terlambat</span>
       <span class="text-muted">Lewat jatuh tempo</span>
     </div>
@@ -71,7 +71,7 @@
 </div>
 
 {% if tagihan_list %}
-<div class="neu-card rounded-2xl overflow-hidden mt-6">
+<div class="reveal neu-card rounded-2xl overflow-hidden mt-6">
   <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between flex-wrap gap-2 bg-white/80">
     <div>
       <p class="section-kicker">Daftar Tagihan Sewa</p>
@@ -84,83 +84,83 @@
     <table class="w-full text-sm">
       <thead>
         <tr class="text-left border-b border-slate-200/80 bg-slate-50/80">
-          <th class="py-3 px-4 section-kicker">Periode</th>
-          <th class="py-3 px-4 section-kicker">Kamar &amp; Penghuni</th>
-          <th class="py-3 px-4 section-kicker">Metode</th>
-          <th class="py-3 px-4 section-kicker">Jumlah</th>
-          <th class="py-3 px-4 section-kicker">Jatuh Tempo</th>
-          <th class="py-3 px-4 section-kicker">Status</th>
-          <th class="py-3 px-4 section-kicker text-right">Aksi</th>
+          <th class="py-3 px-3 lg:px-3.5 section-kicker">Periode</th>
+          <th class="py-3 px-3 lg:px-3.5 section-kicker">Kamar &amp; Penghuni</th>
+          <th class="py-3 px-3 lg:px-3.5 section-kicker">Metode</th>
+          <th class="py-3 px-3 lg:px-3.5 section-kicker">Jumlah</th>
+          <th class="py-3 px-3 lg:px-3.5 section-kicker">Jatuh Tempo</th>
+          <th class="py-3 px-3 lg:px-3.5 section-kicker">Status</th>
+          <th class="py-3 px-3 lg:px-3.5 section-kicker text-right">Aksi</th>
         </tr>
       </thead>
       <tbody class="divide-y divide-slate-100">
         {% for tagihan in tagihan_list %}
         {% with tx_akhir=tagihan.transaksi.all.0 %}
-        <tr data-tagihan-row data-periode="{{ tagihan.periode }}" data-status="{{ tagihan.status }}" data-jumlah="{{ tagihan.jumlah }}" class="{% if tagihan.status == 'Terlambat' %}bg-red-50/75 hover:bg-red-50 border-l-4 border-l-terlambat{% else %}odd:bg-white even:bg-slate-50/50 hover:bg-teal-50/40{% endif %} transition-colors">
-          <td class="py-3 px-4 whitespace-nowrap font-ui font-extrabold {% if tagihan.status == 'Terlambat' %}text-terlambat{% else %}text-ink{% endif %}">
+        <tr data-tagihan-row data-periode="{{ tagihan.periode }}" data-status="{{ tagihan.status }}" data-jumlah="{{ tagihan.jumlah }}" class="baris-tabel {% if tagihan.status == 'Terlambat' %}bg-red-50/75 hover:bg-red-50 border-l-4 border-l-terlambat{% else %}odd:bg-white even:bg-slate-50/50 hover:bg-teal-50/40{% endif %}">
+          <td class="py-3 px-3 lg:px-3.5 whitespace-nowrap font-ui font-extrabold {% if tagihan.status == 'Terlambat' %}text-terlambat{% else %}text-ink{% endif %}">
             {{ tagihan.periode }}
           </td>
-          <td class="py-3 px-4 whitespace-nowrap">
-            <p class="font-ui font-semibold text-ink">Kamar {{ tagihan.kamar.nomor }}</p>
+          <td class="py-3 px-3 lg:px-3.5">
+            <p class="font-ui font-semibold text-ink whitespace-nowrap">Kamar {{ tagihan.kamar.nomor }}</p>
             <p class="text-xs text-muted">{{ tagihan.penghuni.username }}</p>
           </td>
-          <td class="py-3 px-4 whitespace-nowrap">
+          <td class="py-3 px-3 lg:px-3.5">
             {% if tx_akhir %}
-              <span class="inline-flex items-center gap-2 text-xs font-ui font-semibold text-slate-700">
-                <span class="w-7 h-7 rounded-lg inline-flex items-center justify-center {% if tx_akhir.metode == 'SIMULATOR' %}bg-teal-50 text-primary border border-teal-100{% elif tx_akhir.metode == 'MANUAL_QRIS' %}bg-amber-50 text-menunggu border border-amber-100{% else %}bg-slate-100 text-slate-700 border border-slate-200{% endif %}">
+              <span class="inline-flex items-center gap-1.5 text-xs font-ui font-semibold text-slate-700">
+                <span class="w-6 h-6 rounded-lg inline-flex items-center justify-center shrink-0 {% if tx_akhir.metode == 'SIMULATOR' %}bg-teal-50 text-primary border border-teal-100{% elif tx_akhir.metode == 'MANUAL_QRIS' %}bg-amber-50 text-menunggu border border-amber-100{% else %}bg-slate-100 text-slate-700 border border-slate-200{% endif %}">
                   <i data-lucide="{% if tx_akhir.metode == 'SIMULATOR' %}banknote{% elif tx_akhir.metode == 'MANUAL_QRIS' %}wallet{% else %}receipt{% endif %}" class="w-3.5 h-3.5"></i>
                 </span>
-                {{ tx_akhir.get_metode_display }}
+                <span>{{ tx_akhir.get_metode_display }}</span>
               </span>
             {% else %}
               <span class="text-xs text-muted">Belum dibayar</span>
             {% endif %}
           </td>
-          <td class="py-3 px-4 whitespace-nowrap font-ui font-extrabold {% if tagihan.status == 'Terlambat' %}text-terlambat{% else %}text-ink{% endif %}">
+          <td class="py-3 px-3 lg:px-3.5 whitespace-nowrap font-ui font-extrabold {% if tagihan.status == 'Terlambat' %}text-terlambat{% else %}text-ink{% endif %}">
             {{ tagihan.jumlah|rupiah }}
           </td>
-          <td class="py-3 px-4 whitespace-nowrap text-xs font-ui {% if tagihan.status == 'Terlambat' %}text-terlambat font-bold{% else %}text-slate-600{% endif %}">
+          <td class="py-3 px-3 lg:px-3.5 text-xs font-ui whitespace-nowrap {% if tagihan.status == 'Terlambat' %}text-terlambat font-bold{% else %}text-slate-600{% endif %}">
             {{ tagihan.jatuh_tempo }}
           </td>
-          <td class="py-3 px-4 whitespace-nowrap">
+          <td class="py-3 px-3 lg:px-3.5 whitespace-nowrap">
             {% if tagihan.status == "Lunas" %}
-              <span class="inline-flex items-center gap-1.5 text-xs font-ui font-bold px-3 py-1 rounded-full bg-emerald-50 text-lunas border border-emerald-200/80">
+              <span class="inline-flex items-center gap-1.5 text-xs font-ui font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-lunas border border-emerald-200/80">
                 <span class="w-1.5 h-1.5 rounded-full bg-lunas"></span> {{ tagihan.status }}
               </span>
             {% elif tagihan.status == "Terlambat" %}
-              <span class="inline-flex items-center gap-1.5 text-xs font-ui font-extrabold px-3 py-1 rounded-full bg-red-100 text-terlambat border border-red-300 shadow-xs">
+              <span class="pulse-badge inline-flex items-center gap-1.5 text-xs font-ui font-extrabold px-2.5 py-1 rounded-full bg-red-100 text-terlambat border border-red-300 shadow-xs">
                 <i data-lucide="triangle-alert" class="w-3.5 h-3.5"></i> {{ tagihan.status }}
               </span>
             {% else %}
-              <span class="inline-flex items-center gap-1.5 text-xs font-ui font-bold px-3 py-1 rounded-full bg-amber-50 text-menunggu border border-amber-200/80">
+              <span class="inline-flex items-center gap-1.5 text-xs font-ui font-bold px-2.5 py-1 rounded-full bg-amber-50 text-menunggu border border-amber-200/80">
                 <span class="w-1.5 h-1.5 rounded-full bg-menunggu"></span> {{ tagihan.status }}
               </span>
             {% endif %}
           </td>
-          <td class="py-3 px-4 text-right">
+          <td class="py-3 px-3 lg:px-3.5 text-right">
             {% if tagihan.status == "Lunas" %}
-              <span class="inline-flex items-center gap-1 text-xs font-ui font-semibold text-lunas"><i data-lucide="check" class="w-3.5 h-3.5"></i> Lunas</span>
+              <span class="inline-flex items-center gap-1 text-xs font-ui font-semibold text-lunas whitespace-nowrap"><i data-lucide="check" class="w-3.5 h-3.5"></i> Lunas</span>
             {% elif tagihan.status == "Menunggu Verifikasi" %}
-              <span class="text-xs font-ui font-semibold text-menunggu">Menunggu verifikasi pengelola</span>
+              <span class="text-xs font-ui font-semibold text-menunggu">Menunggu verifikasi</span>
             {% elif not is_pengelola_user and penghuni_aktif %}
-              <div class="inline-flex items-center justify-end gap-2 flex-wrap">
+              <div class="inline-flex flex-col xl:flex-row items-end xl:items-center justify-end gap-1.5">
                 <form method="post" action="{% url 'mulai_simulator_web' tagihan.id %}">
                   {% csrf_token %}
-                  <button type="submit" class="inline-flex items-center gap-1.5 font-ui text-xs font-bold bg-accent hover:bg-amber-600 text-white px-3.5 py-2 rounded-xl shadow-xs">
+                  <button type="submit" class="tombol-shimmer whitespace-nowrap inline-flex items-center gap-1.5 font-ui text-xs font-bold bg-accent hover:bg-amber-600 text-white px-3 py-1.5 rounded-xl shadow-xs">
                     <i data-lucide="banknote" class="w-3.5 h-3.5"></i> Bayar Sekarang
                   </button>
                 </form>
-                <button type="button" onclick="document.getElementById('form-manual-{{ tagihan.id }}').classList.toggle('hidden')" class="inline-flex items-center gap-1.5 font-ui text-xs font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-ink px-3 py-2 rounded-xl">
+                <button type="button" onclick="document.getElementById('form-manual-{{ tagihan.id }}').classList.toggle('hidden')" class="whitespace-nowrap inline-flex items-center gap-1.5 font-ui text-xs font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-ink px-3 py-1.5 rounded-xl">
                   <i data-lucide="upload" class="w-3.5 h-3.5"></i> Bayar Manual
                 </button>
               </div>
             {% else %}
-              <span class="text-xs font-ui font-semibold {% if tagihan.status == 'Terlambat' %}text-terlambat{% else %}text-muted{% endif %}">{{ tagihan.status }}</span>
+              <span class="text-xs font-ui font-semibold whitespace-nowrap {% if tagihan.status == 'Terlambat' %}text-terlambat{% else %}text-muted{% endif %}">{{ tagihan.status }}</span>
             {% endif %}
           </td>
         </tr>
         {% if not is_pengelola_user and penghuni_aktif and tagihan.status != "Lunas" and tagihan.status != "Menunggu Verifikasi" %}
-        <tr id="form-manual-{{ tagihan.id }}" class="hidden bg-teal-50/40 border-b">
+        <tr id="form-manual-{{ tagihan.id }}" data-animasi-modal class="hidden bg-teal-50/40 border-b">
           <td colspan="7" class="p-4">
             <form method="post" action="{% url 'bayar_manual_web' tagihan.id %}" enctype="multipart/form-data" class="space-y-3 bg-white rounded-2xl border border-teal-100 p-4">
               {% csrf_token %}
@@ -230,7 +230,7 @@
       <div class="mt-3 grid grid-cols-2 gap-2">
         <form method="post" action="{% url 'mulai_simulator_web' tagihan.id %}">
           {% csrf_token %}
-          <button type="submit" class="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 font-ui text-xs font-bold bg-accent hover:bg-amber-600 text-white px-3 py-2 rounded-xl">
+          <button type="submit" class="tombol-shimmer w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 font-ui text-xs font-bold bg-accent hover:bg-amber-600 text-white px-3 py-2 rounded-xl">
             <i data-lucide="banknote" class="w-4 h-4"></i> Bayar Sekarang
           </button>
         </form>
@@ -238,7 +238,7 @@
           <i data-lucide="upload" class="w-4 h-4"></i> Bayar Manual
         </button>
       </div>
-      <form id="form-manual-mob-{{ tagihan.id }}" method="post" action="{% url 'bayar_manual_web' tagihan.id %}" enctype="multipart/form-data" class="hidden mt-3 bg-white rounded-xl border border-teal-100 p-3 space-y-2.5">
+      <form id="form-manual-mob-{{ tagihan.id }}" data-animasi-modal method="post" action="{% url 'bayar_manual_web' tagihan.id %}" enctype="multipart/form-data" class="hidden mt-3 bg-white rounded-xl border border-teal-100 p-3 space-y-2.5">
         {% csrf_token %}
         <p class="text-xs text-muted">Transfer ke <strong class="text-ink">{{ rekening.REKENING_BANK }} {{ rekening.NOMOR_REKENING }}</strong> a.n. {{ rekening.NAMA_REKENING }}.</p>
         <select name="metode" class="w-full border border-slate-200 rounded-xl px-3 py-2 bg-white text-sm">
@@ -257,7 +257,7 @@
   </div>
 </div>
 {% else %}
-<div class="neu-card rounded-3xl p-8 sm:p-10 text-center mt-6">
+<div class="reveal neu-card rounded-3xl p-8 sm:p-10 text-center mt-6">
   <div class="w-16 h-16 mx-auto rounded-2xl bg-teal-50 border border-teal-100 text-primary flex items-center justify-center">
     <i data-lucide="receipt" class="w-8 h-8"></i>
   </div>
@@ -270,7 +270,7 @@
 {% endif %}
 
 {% if is_pengelola_user %}
-<div class="neu-card rounded-2xl overflow-hidden mt-6">
+<div class="reveal neu-card rounded-2xl overflow-hidden mt-6">
   <div class="px-5 py-4 border-b border-slate-100 bg-white/80 flex items-center justify-between flex-wrap gap-2">
     <div>
       <p class="section-kicker">Pemeriksaan Bukti Transfer</p>
@@ -293,7 +293,7 @@
       </thead>
       <tbody class="divide-y divide-slate-100">
         {% for tx in transaksi_manual_list %}
-        <tr class="{% if tx.status == 'Menunggu Verifikasi' %}bg-amber-50/50 hover:bg-amber-50/80{% else %}odd:bg-white even:bg-slate-50/50 hover:bg-teal-50/40{% endif %} transition-colors">
+        <tr class="baris-tabel {% if tx.status == 'Menunggu Verifikasi' %}bg-amber-50/50 hover:bg-amber-50/80{% else %}odd:bg-white even:bg-slate-50/50 hover:bg-teal-50/40{% endif %}">
           <td class="py-3 px-4 whitespace-nowrap">
             <p class="font-ui font-bold text-ink">{{ tx.order_id }}</p>
             <p class="text-xs text-muted">{{ tx.tagihan.periode }} &middot; Kamar {{ tx.tagihan.kamar.nomor }}</p>
@@ -426,7 +426,7 @@
   {% endif %}
 </div>
 {% elif transaksi_saya %}
-<div class="neu-card rounded-2xl overflow-hidden mt-6">
+<div class="reveal neu-card rounded-2xl overflow-hidden mt-6">
   <div class="px-5 py-4 border-b border-slate-100 bg-white/80 flex items-center justify-between gap-2">
     <div>
       <p class="section-kicker">Riwayat Pembayaran Anda</p>
@@ -448,7 +448,7 @@
       </thead>
       <tbody class="divide-y divide-slate-100">
         {% for tx in transaksi_saya %}
-        <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-teal-50/40 transition-colors">
+        <tr class="baris-tabel odd:bg-white even:bg-slate-50/50 hover:bg-teal-50/40">
           <td class="py-3 px-4 font-ui font-bold text-ink whitespace-nowrap">{{ tx.order_id }}</td>
           <td class="py-3 px-4 whitespace-nowrap text-slate-700 font-ui font-medium">{{ tx.tagihan.periode }}</td>
           <td class="py-3 px-4 whitespace-nowrap">
@@ -510,7 +510,7 @@
 </div>
 {% endif %}
 
-<div class="neu-card rounded-2xl p-5 mt-6">
+<div class="reveal neu-card rounded-2xl p-5 mt-6">
   <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
     <div>
       <p class="section-kicker">Pemberitahuan</p>

@@ -13,7 +13,7 @@
 
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-5 items-start">
   <div class="lg:col-span-8 space-y-6">
-    <div class="card-elevated rounded-3xl overflow-hidden">
+    <div class="reveal card-elevated rounded-3xl overflow-hidden">
       <div class="relative h-56 sm:h-72 lg:h-80 overflow-hidden">
         {% if kamar.foto %}
           <img src="{{ kamar.foto.url }}" alt="Foto Kamar {{ kamar.nomor }}" class="w-full h-full object-cover">
@@ -38,7 +38,7 @@
           </span>
         {% else %}
           <span class="absolute top-4 right-4 inline-flex items-center gap-1.5 text-xs font-ui font-bold px-3.5 py-1.5 rounded-full bg-white/95 backdrop-blur-xs text-lunas border border-emerald-200 shadow-sm">
-            <span class="w-2 h-2 rounded-full bg-lunas"></span> Kosong
+            <span class="pulse-dot w-2 h-2 rounded-full bg-lunas"></span> Kosong
           </span>
         {% endif %}
       </div>
@@ -52,18 +52,18 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 mt-5 pt-5 border-t border-slate-100">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 mt-5 pt-5 border-t border-slate-100">
           <div class="rounded-2xl bg-slate-50 border border-slate-100 p-3">
             <p class="section-kicker">Tipe</p>
             <p class="font-ui text-sm sm:text-base font-bold text-ink mt-0.5">{{ kamar.tipe }}</p>
           </div>
-          <div class="rounded-2xl bg-teal-50/70 border border-teal-100 p-3">
-            <p class="section-kicker text-primary-dark">Tarif / Bulan</p>
-            <p class="font-ui text-sm sm:text-base font-extrabold text-primary-dark mt-0.5">{{ kamar.harga_bulanan|rupiah }}</p>
-          </div>
           <div class="rounded-2xl {% if kamar.status == 'Terisi' %}bg-red-50/70 border-red-100{% else %}bg-emerald-50/70 border-emerald-100{% endif %} border p-3">
             <p class="section-kicker">Status</p>
             <p class="font-ui text-sm sm:text-base font-bold {% if kamar.status == 'Terisi' %}text-terlambat{% else %}text-lunas{% endif %} mt-0.5">{{ kamar.status }}</p>
+          </div>
+          <div class="col-span-2 sm:col-span-1 rounded-2xl bg-teal-50/70 border border-teal-100 p-3">
+            <p class="section-kicker text-primary-dark">Tarif / Bulan</p>
+            <p class="font-ui text-base font-extrabold text-primary-dark mt-0.5 whitespace-nowrap">{{ kamar.harga_bulanan|rupiah }}</p>
           </div>
         </div>
 
@@ -92,7 +92,7 @@
     </div>
 
     {% if booking_saya %}
-    <div class="card-elevated rounded-3xl p-5 sm:p-6">
+    <div class="reveal card-elevated rounded-3xl p-5 sm:p-6">
       <div class="flex items-center justify-between gap-2">
         <div>
           <p class="section-kicker">Aktivitas Anda</p>
@@ -133,7 +133,7 @@
   </div>
 
   <aside class="lg:col-span-4 lg:sticky lg:top-24">
-    <div class="card-elevated {% if kamar.status == 'Kosong' %}card-accent-amber{% else %}card-accent-teal{% endif %} rounded-3xl p-5 sm:p-6">
+    <div class="reveal card-elevated {% if kamar.status == 'Kosong' %}card-accent-amber{% else %}card-accent-teal{% endif %} rounded-3xl p-5 sm:p-6">
       <p class="section-kicker">Ringkasan Tarif</p>
       <div class="mt-2 flex items-baseline gap-1.5">
         <p class="font-ui text-3xl sm:text-4xl font-extrabold text-primary tracking-tight">{{ kamar.harga_bulanan|rupiah }}</p>
@@ -170,10 +170,10 @@
       <div class="mt-6 pt-5 border-t border-slate-100">
         {% if kamar.status == "Kosong" %}
           {% if user.is_authenticated %}
-            <button type="button" onclick="document.getElementById('form-survei').classList.toggle('hidden')" class="w-full min-h-[50px] inline-flex items-center justify-center gap-2 font-ui text-base font-bold bg-accent hover:bg-amber-600 text-white px-5 py-3.5 rounded-2xl shadow-md shadow-amber-500/25 transition-all">
+            <button type="button" onclick="document.getElementById('form-survei').classList.toggle('hidden')" class="tombol-shimmer w-full min-h-[50px] inline-flex items-center justify-center gap-2 font-ui text-base font-bold bg-accent hover:bg-amber-600 text-white px-5 py-3.5 rounded-2xl shadow-md shadow-amber-500/25 transition-all">
               <i data-lucide="calendar-check" class="w-5 h-5"></i> Ajukan Survei
             </button>
-            <form id="form-survei" method="post" action="{% url 'ajukan_booking_web' kamar.id %}" class="hidden mt-4 bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-3.5">
+            <form id="form-survei" data-animasi-modal method="post" action="{% url 'ajukan_booking_web' kamar.id %}" class="hidden mt-4 bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-3.5">
               {% csrf_token %}
               <p class="text-xs text-muted leading-relaxed">Isi formulir ini, lalu pemilik atau penjaga akan mengonfirmasi paling lambat 24 jam.</p>
               <div>
@@ -197,7 +197,7 @@
               </button>
             </form>
           {% else %}
-            <a href="{% url 'login' %}" class="w-full min-h-[50px] inline-flex items-center justify-center gap-2 font-ui text-base font-bold bg-accent hover:bg-amber-600 text-white px-5 py-3.5 rounded-2xl shadow-md shadow-amber-500/25 transition-all">
+            <a href="{% url 'login' %}" class="tombol-shimmer w-full min-h-[50px] inline-flex items-center justify-center gap-2 font-ui text-base font-bold bg-accent hover:bg-amber-600 text-white px-5 py-3.5 rounded-2xl shadow-md shadow-amber-500/25 transition-all">
               <i data-lucide="calendar-check" class="w-5 h-5"></i> Ajukan Survei
             </a>
             <p class="text-xs text-muted text-center mt-2.5">Masuk dulu untuk mengajukan survei kamar.</p>
