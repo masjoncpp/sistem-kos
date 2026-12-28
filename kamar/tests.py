@@ -16,6 +16,7 @@ from accounts.test_helpers import (
 )
 from kamar import cache_utils
 from kamar.models import BookingSurvei, Kamar
+from tagihan.models import ParameterSistem
 
 
 class KatalogTest(TestCase):
@@ -105,6 +106,36 @@ class KatalogTest(TestCase):
         self.assertContains(
             r2, "Tidak ada kamar yang sesuai dengan filter pencarian."
         )
+
+    def test_landing_page_tanpa_nomor_wa_tidak_mengarang_nomor(self):
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "landing.html")
+        self.assertContains(response, "Kost Bapak Sugiono")
+        self.assertContains(response, "Katalog Kamar")
+        self.assertContains(response, "Kamar 01")
+        self.assertContains(response, "Rp550.000")
+        self.assertContains(response, "Siapkan Pesan WhatsApp")
+        self.assertContains(response, "Nomor WhatsApp belum diatur.")
+        self.assertNotContains(response, "https://wa.me/")
+
+    def test_landing_page_dengan_nomor_wa_dari_parameter(self):
+        ParameterSistem.objects.create(
+            kunci="NOMOR_WHATSAPP",
+            nilai="081234567890",
+            keterangan="Nomor uji WhatsApp",
+        )
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Pesan via WhatsApp")
+        self.assertContains(response, "https://wa.me/6281234567890?text=")
+        self.assertNotContains(response, "Nomor WhatsApp belum diatur.")
+
+    def test_landing_page_dengan_filter_tetap_pakai_katalog(self):
+        response = self.client.get("/?status=Kosong")
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "katalog.html")
+        self.assertContains(response, "Kamar 01")
 
 
 class BookingTest(TestCase):

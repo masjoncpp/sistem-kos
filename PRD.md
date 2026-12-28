@@ -26,7 +26,7 @@ Kost Bapak Sugiono di Kota Semarang mempunyai sepuluh kamar dengan tarif Rp550.0
 ### 3.2 Yang tidak dibuat
 
 - Integrasi Midtrans atau gateway pembayaran sungguhan
-- Integrasi WhatsApp Business, notifikasi hanya di dalam aplikasi
+- Integrasi WhatsApp Business API otomatis (notifikasi tetap di dalam aplikasi; pengecualian yang disetujui: tautan pesan WhatsApp `wa.me` untuk pemesanan kamar di beranda bila nomor dikonfigurasi)
 - Aplikasi mobile terpisah, tampilan mobile diwujudkan dengan desain responsif
 - Fitur untuk kos kedua, proyek ini hanya untuk Kost Bapak Sugiono
 
@@ -125,7 +125,7 @@ Empat belas tabel dari ERD dokumen rancangan dipakai apa adanya.
 
 - Stack Django 5.2, Django Ninja, PostgreSQL, Redis, Celery, dan Tailwind CSS
 - Tanpa Midtrans, pembayaran memakai manual dan simulator gateway lokal
-- Tanpa WhatsApp, notifikasi hanya di dalam aplikasi
+- Notifikasi otomatis hanya di dalam aplikasi (tanpa WhatsApp Business API). Pengecualian disetujui: tautan pesan WhatsApp `wa.me` untuk pemesanan kamar di beranda bila nomor dikonfigurasi di `ParameterSistem` (`NOMOR_WHATSAPP`) atau `.env` (`WHATSAPP_NUMBER`), berdampingan dengan alur booking survei di dalam aplikasi
 - Tema teal dan amber, font Nunito untuk judul besar, Plus Jakarta Sans untuk judul antarmuka, Inter untuk isi
 - Ikon Lucide (gratis, lisensi ISC), dimuat lewat CDN UMD terpin dengan atribut data-lucide dan lucide.createIcons()
 - Satu kos, Kost Bapak Sugiono, sepuluh kamar, tarif Rp550.000 per bulan

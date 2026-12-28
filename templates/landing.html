@@ -1,0 +1,520 @@
+{% extends "base.html" %}
+{% load static format_id %}
+
+{% block title %}Kost Bapak Sugiono — 10 Kamar Kos di Kota Semarang{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/ts-menu.css' %}">
+<link rel="stylesheet" href="{% static 'css/ts-transition.css' %}">
+<link rel="stylesheet" href="{% static 'css/landing.css' %}">
+{% endblock %}
+
+{% block site_header %}
+<a href="#konten-utama" class="lp-skip-link">Lewati ke isi utama</a>
+{% endblock %}
+
+{% block main_wrapper_open %}
+<main id="konten-utama" class="lp-page">
+{% endblock %}
+
+{% block content %}
+  <!-- 1. OPENING: tabletop -->
+  <div class="lp-opening-shell" id="top">
+    <section class="ts-tabletop" aria-labelledby="lp-hero-title">
+      <nav class="menu" data-ts-menu="Menu" aria-label="Navigasi utama">
+        <a href="#top" rel="home" aria-current="page">Beranda</a>
+        <a href="{% url 'katalog_alias' %}">Katalog</a>
+        <a href="#daftar-kamar">Daftar Kamar</a>
+        <a href="#biaya-jadwal">Biaya &amp; Jadwal</a>
+        {% if user.is_authenticated %}
+          {% if user.role != 'PENGHUNI' %}
+            <a href="{% url 'dashboard_pemilik' %}" data-ts-keep>Dashboard</a>
+          {% else %}
+            <a href="{% url 'tagihan_page' %}" data-ts-keep>Tagihan</a>
+          {% endif %}
+        {% else %}
+          <a href="{% url 'login' %}" data-ts-keep>Masuk</a>
+        {% endif %}
+      </nav>
+
+      <h1 id="lp-hero-title" class="title">Kost Bapak Sugiono</h1>
+
+      <p class="context">
+        Sepuluh kamar kos bertipe Standar di Kota Semarang dengan tarif {{ tarif_bulanan|rupiah }} per bulan.
+        Pilih kamar kosong, lalu hubungi pemilik lewat WhatsApp atau ajukan survei di sistem.
+      </p>
+
+      <div class="work">
+        <div class="lp-table-surface" id="lp-table-surface" aria-label="Lembar ringkasan Kost Bapak Sugiono">
+          <div class="lp-piece-card lp-piece-summary" data-piece="summary">
+            <p class="lp-piece-figure">{{ total_kamar }} kamar</p>
+            <p class="lp-piece-sub">
+              Kota Semarang &middot; {{ jumlah_kosong }} kosong, {{ jumlah_terisi }} terisi.
+            </p>
+          </div>
+
+          <div class="lp-piece-card lp-piece-rate" data-piece="rate">
+            <p class="lp-piece-price">{{ tarif_bulanan|rupiah }} / bulan</p>
+            <p class="lp-piece-sub">
+              Bayar awal 3 bulan ({{ bayar_awal_tiga_bulan|rupiah }}).
+            </p>
+          </div>
+
+          <div class="lp-piece-card lp-piece-room is-active" data-piece="room">
+            <div class="lp-piece-head">
+              <span class="lp-piece-room-title">{% if kamar_unggulan %}Kamar {{ kamar_unggulan.nomor }}{% else %}Kamar{% endif %}</span>
+              {% if kamar_unggulan %}
+                <span class="lp-status-pill {% if kamar_unggulan.status == 'Kosong' %}lp-status-vacant{% else %}lp-status-full{% endif %}">
+                  <span class="lp-status-dot" aria-hidden="true"></span>{{ kamar_unggulan.status }}
+                </span>
+              {% endif %}
+            </div>
+            {% if kamar_unggulan %}
+              <p class="lp-piece-sub">
+                Tipe {{ kamar_unggulan.tipe }} &middot; Konfirmasi survei maksimal 24 jam.
+              </p>
+              <p class="lp-piece-facilities">
+                {{ kamar_unggulan.fasilitas }}
+              </p>
+            {% else %}
+              <p class="lp-piece-sub">Belum ada data kamar. Jalankan seed_kos untuk mengisi 10 kamar.</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="lp-piece-controls" role="group" aria-label="Pilih lembar ringkasan">
+          <button type="button" class="lp-piece-toggle" data-piece-target="room" aria-pressed="true">Contoh kamar</button>
+          <button type="button" class="lp-piece-toggle" data-piece-target="summary" aria-pressed="false">Ringkasan</button>
+          <button type="button" class="lp-piece-toggle" data-piece-target="rate" aria-pressed="false">Tarif</button>
+        </div>
+      </div>
+
+      <div class="action">
+        {% if whatsapp_ready %}
+          <a href="{{ whatsapp_default_url }}" class="ts-button lp-btn-primary" target="_blank" rel="noopener noreferrer">
+            <i data-lucide="message-circle" width="18" height="18" aria-hidden="true"></i>
+            <span>Pesan via WhatsApp</span>
+          </a>
+        {% else %}
+          <a href="#pesan-kamar" class="ts-button lp-btn-primary">
+            <i data-lucide="message-circle" width="18" height="18" aria-hidden="true"></i>
+            <span>Siapkan Pesan WhatsApp</span>
+          </a>
+        {% endif %}
+        <a href="#daftar-kamar" class="lp-text-link">Lihat daftar kamar</a>
+      </div>
+    </section>
+  </div>
+
+  <div class="ts-flow">
+    <!-- 2. ARRIVAL: full-bleed ketersediaan 10 kamar -->
+    <section class="piece-2" aria-labelledby="lp-denah-title">
+      <div class="work lp-floorplate-band">
+        <div class="lp-floorplate-inner">
+          <div class="lp-floorplate-head">
+            <h2 id="lp-denah-title" class="lp-floorplate-title">Ketersediaan {{ total_kamar }} kamar saat ini</h2>
+            <div class="lp-floorplate-legend">
+              <span class="lp-legend-item">
+                <span class="lp-status-dot" style="color: var(--lp-vacant-dot);" aria-hidden="true"></span>
+                Kosong ({{ jumlah_kosong }})
+              </span>
+              <span class="lp-legend-item">
+                <span class="lp-status-dot" style="color: var(--lp-full-dot);" aria-hidden="true"></span>
+                Terisi ({{ jumlah_terisi }})
+              </span>
+            </div>
+          </div>
+
+          {% if kamar_list %}
+            <div class="lp-floorplate-grid">
+              {% for kamar in kamar_list %}
+                <a
+                  href="#panel-kamar-terpilih"
+                  class="lp-tile {% if kamar.status == 'Kosong' %}lp-tile-vacant{% else %}lp-tile-full{% endif %}{% if kamar_unggulan and kamar.id == kamar_unggulan.id %} is-selected{% endif %}"
+                  data-tile-select="{{ kamar.id }}"
+                  aria-label="Kamar {{ kamar.nomor }}, {{ kamar.status }}"
+                >
+                  <span class="lp-tile-num">{{ kamar.nomor }}</span>
+                  <span class="lp-tile-state">
+                    <span class="lp-status-dot" aria-hidden="true"></span>{{ kamar.status }}
+                  </span>
+                </a>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+      <p class="context">
+        Semua kamar berada di satu lokasi di Kota Semarang dengan tarif flat {{ tarif_bulanan|rupiah }} per bulan.
+        Pilih nomor kamar untuk langsung melihat fasilitas dan opsi pemesanan di bawah.
+      </p>
+    </section>
+
+    <!-- 3. ACTIVITY: transisi tumpukan kartu saat scroll -->
+    <section class="piece-3" aria-labelledby="lp-activity-title">
+      <div class="context lp-activity-intro">
+        <h2 id="lp-activity-title" class="heading">Dua cara cepat memesan survei</h2>
+        <p>
+          Tanpa harus datang dulu, calon penghuni bisa menanyakan kamar kosong lewat WhatsApp atau mengajukan jadwal survei langsung melalui akun di sistem ini.
+        </p>
+      </div>
+
+      <div class="other lp-activity-channels">
+        <div class="lp-channel-item">
+          <h3><i data-lucide="message-circle" width="18" height="18" aria-hidden="true"></i> Pesan via WhatsApp</h3>
+          <p>
+            {% if whatsapp_ready %}
+              Tautan langsung membuka pesan yang sudah menyebut nomor kamar pilihan dan tarif.
+            {% else %}
+              Draf pesan siap disalin; tautan langsung aktif setelah nomor WhatsApp pemilik diatur.
+            {% endif %}
+          </p>
+        </div>
+        <div class="lp-channel-item">
+          <h3><i data-lucide="calendar-check" width="18" height="18" aria-hidden="true"></i> Ajukan survei di sistem</h3>
+          <p>
+            Masuk ke akun lalu ajukan jadwal survei pada halaman kamar kosong. Konfirmasi pemilik atau penjaga paling lambat 24 jam.
+          </p>
+        </div>
+      </div>
+
+      <div class="work lp-stack-wrap">
+        <div class="lp-stack-scene" data-taste-shift="stack" aria-hidden="true">
+          <div class="ts-scene">
+            <div class="ts-base lp-stack-card lp-stack-base">
+              <p class="lp-stack-label">Hasil di sistem</p>
+              <div>
+                <p class="lp-stack-title">Konfirmasi maksimal 24 jam</p>
+                <p class="lp-stack-note">
+                  Permintaan tercatat sebagai Menunggu, lalu diperbarui menjadi Dikonfirmasi atau Ditolak oleh pemilik atau penjaga.
+                </p>
+              </div>
+            </div>
+            <div class="ts-top lp-stack-card lp-stack-top">
+              <p class="lp-stack-label">Langkah pertama</p>
+              <div>
+                <p class="lp-stack-title">Pilih satu kamar kosong</p>
+                <p class="lp-stack-note">
+                  Saat ini tersedia {{ jumlah_kosong }} kamar kosong dari total {{ total_kamar }} kamar di Kost Bapak Sugiono.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="lp-stack-sr-summary">
+          Ringkasan alur: pilih satu dari {{ jumlah_kosong }} kamar kosong, kirim permintaan survei lewat WhatsApp atau sistem, lalu tunggu konfirmasi maksimal 24 jam.
+        </p>
+      </div>
+    </section>
+
+    <!-- 4. CHOICE: daftar kamar dari database + lembar pilihan aktif -->
+    <section class="piece-4" id="daftar-kamar" aria-labelledby="lp-katalog-title">
+      <div class="records">
+        <div class="lp-room-list-head">
+          <div>
+            <h2 id="lp-katalog-title" class="heading">Katalog Kamar</h2>
+          </div>
+          <div class="lp-room-list-meta">
+            <span>{{ jumlah_kosong }} kosong dari {{ total_kamar }} kamar</span>
+            <a href="{% url 'katalog_alias' %}" class="lp-text-link">Filter &amp; cari kamar</a>
+          </div>
+        </div>
+
+        {% if kamar_list %}
+          <ul class="lp-room-ledger">
+            {% for kamar in kamar_list %}
+              <li class="lp-room-ledger-item">
+                <button
+                  type="button"
+                  class="lp-room-row"
+                  data-room-select="{{ kamar.id }}"
+                  aria-pressed="{% if kamar_unggulan and kamar.id == kamar_unggulan.id %}true{% else %}false{% endif %}"
+                >
+                  <span class="lp-room-index">
+                    {% if kamar.foto %}
+                      <img src="{{ kamar.foto.url }}" alt="Foto Kamar {{ kamar.nomor }}">
+                    {% else %}
+                      {{ kamar.nomor }}
+                    {% endif %}
+                  </span>
+                  <span class="lp-room-ident">
+                    <span class="lp-room-name">Kamar {{ kamar.nomor }}</span>
+                    <span class="lp-room-type">Tipe {{ kamar.tipe }}</span>
+                  </span>
+                  <span class="lp-room-price">
+                    {{ kamar.harga_bulanan|rupiah }} <span>/ bulan</span>
+                  </span>
+                  <span class="lp-room-status">
+                    <span class="lp-status-pill {% if kamar.status == 'Kosong' %}lp-status-vacant{% else %}lp-status-full{% endif %}">
+                      <span class="lp-status-dot" aria-hidden="true"></span>{{ kamar.status }}
+                    </span>
+                  </span>
+                  <span class="lp-room-action-cue">Lihat rincian</span>
+                </button>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="lp-empty-box">
+            Belum ada kamar. Jalankan <code>python manage.py seed_kos</code> untuk mengisi data demo.
+          </div>
+        {% endif %}
+      </div>
+
+      {% if kamar_unggulan %}
+        <div class="work lp-selection-panel" id="panel-kamar-terpilih" aria-live="polite">
+          <div id="lp-sel-media" class="lp-selection-media" {% if not kamar_unggulan.foto %}hidden{% endif %}>
+            <img id="lp-sel-img" {% if kamar_unggulan.foto %}src="{{ kamar_unggulan.foto.url }}" alt="Foto Kamar {{ kamar_unggulan.nomor }}"{% else %}alt=""{% endif %}>
+          </div>
+
+          <div class="lp-selection-top">
+            <div>
+              <h3 id="lp-sel-title" class="lp-selection-title">Kamar {{ kamar_unggulan.nomor }}</h3>
+              <p id="lp-sel-sub" class="lp-selection-sub">Tipe {{ kamar_unggulan.tipe }} &middot; Kost Bapak Sugiono, Kota Semarang</p>
+              <div style="margin-top: 0.65rem;">
+                <span id="lp-sel-status" class="lp-status-pill {% if kamar_unggulan.status == 'Kosong' %}lp-status-vacant{% else %}lp-status-full{% endif %}">
+                  <span class="lp-status-dot" aria-hidden="true"></span>{{ kamar_unggulan.status }}
+                </span>
+              </div>
+            </div>
+            <div class="lp-selection-price-block">
+              <p id="lp-sel-price" class="lp-selection-price">{{ kamar_unggulan.harga_bulanan|rupiah }} / bulan</p>
+              <p id="lp-sel-term" class="lp-selection-term">Bayar awal 3 bulan: {{ bayar_awal_tiga_bulan|rupiah }}</p>
+            </div>
+          </div>
+
+          <p id="lp-sel-desc" class="lp-selection-desc">
+            {{ kamar_unggulan.deskripsi|default:"Informasi kamar tersedia di halaman detail." }}
+          </p>
+
+          <ul id="lp-sel-facilities" class="lp-selection-facilities">
+            {% for item in kamar_unggulan.daftar_fasilitas %}
+              <li>
+                <i data-lucide="check" width="16" height="16" aria-hidden="true"></i>
+                <span>{{ item }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+
+          <div class="lp-selection-actions">
+            {% if kamar_unggulan.status == "Kosong" %}
+              {% if whatsapp_ready %}
+                <a id="lp-sel-wa-btn" href="{{ whatsapp_default_url }}" class="ts-button lp-btn-primary" target="_blank" rel="noopener noreferrer">
+                  Pesan Kamar {{ kamar_unggulan.nomor }} via WhatsApp
+                </a>
+              {% else %}
+                <a id="lp-sel-wa-btn" href="#pesan-kamar" class="ts-button lp-btn-primary">
+                  Siapkan pesan Kamar {{ kamar_unggulan.nomor }}
+                </a>
+              {% endif %}
+            {% else %}
+              <a id="lp-sel-wa-btn" href="#pesan-kamar" class="ts-button lp-btn-primary" hidden>
+                Siapkan pesan
+              </a>
+            {% endif %}
+            <a id="lp-sel-detail-link" href="{% url 'detail_kamar' kamar_unggulan.id %}" class="ts-button lp-btn-secondary">
+              {% if kamar_unggulan.status == "Kosong" %}Lihat detail &amp; ajukan survei{% else %}Lihat detail kamar{% endif %}
+            </a>
+          </div>
+        </div>
+      {% endif %}
+    </section>
+
+    <!-- 5. ACCESS: aturan hunian utama -->
+    <section class="piece-5" id="ketentuan" aria-labelledby="lp-aturan-title">
+      <h2 id="lp-aturan-title" class="heading">
+        Satu kamar untuk satu penghuni.
+      </h2>
+      <p class="context">
+        Penghuni baru wajib membayar tiga bulan di muka ({{ bayar_awal_tiga_bulan|rupiah }} untuk tarif {{ tarif_bulanan|rupiah }}/bulan) dan tidak dapat mengakhiri hunian selama tiga bulan pertama.
+        Hanya penghuni aktif yang bisa membayar tagihan serta mengirim tiket aduan fasilitas.
+        Konfirmasi permintaan survei diproses paling lambat 24 jam sejak diajukan.
+      </p>
+    </section>
+
+    <!-- 6. TIMING & BIAYA: perbandingan horizontal -->
+    <section class="piece-6" id="biaya-jadwal" aria-labelledby="lp-biaya-title">
+      <h2 id="lp-biaya-title" class="heading">Biaya &amp; jadwal</h2>
+      <div class="records lp-specs-grid">
+        <div class="lp-spec-col">
+          <h3>Tarif sewa</h3>
+          <p class="lp-spec-value">{{ tarif_bulanan|rupiah }} / bulan</p>
+          <p>
+            Tarif flat per kamar. Pembayaran awal tiga bulan sebesar {{ bayar_awal_tiga_bulan|rupiah }} saat mulai menempati kamar.
+          </p>
+        </div>
+        <div class="lp-spec-col">
+          <h3>Tagihan &amp; pengingat</h3>
+          <p class="lp-spec-value">Terbit H-7</p>
+          <p>
+            Tagihan dibuat tujuh hari sebelum jatuh tempo. Pengingat dikirim di dalam aplikasi pada H-3, H-1, Hari H, dan H+1.
+          </p>
+        </div>
+        <div class="lp-spec-col">
+          <h3>Cara bayar</h3>
+          <p class="lp-spec-value">Transfer atau QRIS</p>
+          <p>
+            Unggah bukti transfer bank atau QRIS statis untuk diverifikasi pengelola. Simulator gateway lokal tersedia khusus untuk demo sistem.
+          </p>
+        </div>
+        <div class="lp-spec-col">
+          <h3>Batas waktu aduan (SLA)</h3>
+          <ul class="lp-sla-list">
+            <li><strong>Tinggi:</strong> 2 jam respons, 24 jam selesai</li>
+            <li><strong>Sedang:</strong> 8 jam respons, 72 jam selesai</li>
+            <li><strong>Rendah:</strong> 24 jam respons, 168 jam selesai</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. ALUR & FASILITAS -->
+    <section class="piece-7" aria-labelledby="lp-alur-title">
+      <div class="work lp-route-card">
+        <h2 id="lp-alur-title">Dari pilih kamar sampai menempati</h2>
+        <ol class="lp-route-steps">
+          <li><strong>Pilih kamar kosong</strong> dari daftar {{ total_kamar }} kamar di atas untuk melihat rinciannya.</li>
+          <li><strong>Hubungi pemilik</strong> lewat WhatsApp atau kirim formulir survei di halaman detail kamar.</li>
+          <li><strong>Tunggu konfirmasi</strong> jadwal survei dari pemilik atau penjaga maksimal dalam 24 jam.</li>
+          <li><strong>Bayar awal 3 bulan</strong> lalu pantau tagihan, bukti bayar, dan tiket aduan dari satu akun.</li>
+        </ol>
+      </div>
+
+      <p class="context">
+        Setelah menjadi penghuni aktif, seluruh catatan tagihan, notifikasi jatuh tempo, bukti pembayaran, dan tindak lanjut tiket tersimpan di satu tempat.
+      </p>
+
+      <div class="other lp-facilities-panel">
+        <h3>Fasilitas kamar</h3>
+        <ul class="lp-facilities-list">
+          {% for item in opsi_fasilitas %}
+            <li>
+              <i data-lucide="check" width="18" height="18" aria-hidden="true"></i>
+              <span>{{ item }}</span>
+            </li>
+          {% empty %}
+            <li>Belum ada daftar fasilitas.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
+
+    <!-- 8. VISIT: pesan kamar via WhatsApp + jalur cadangan di sistem -->
+    <section class="piece-8" id="pesan-kamar" aria-labelledby="lp-visit-title">
+      <div class="lp-visit-lead">
+        <h2 id="lp-visit-title" class="heading">Siap pesan kamar</h2>
+        <p>
+          Kost Bapak Sugiono, Kota Semarang. Tarif {{ tarif_bulanan|rupiah }} per bulan, konfirmasi survei maksimal 24 jam.
+        </p>
+      </div>
+
+      <div class="records lp-composer">
+        <div class="lp-field-row">
+          <div class="lp-field">
+            <label for="lp-wa-room">Pilih kamar kosong</label>
+            <select id="lp-wa-room" {% if not kamar_kosong_list %}disabled{% endif %}>
+              {% for kamar in kamar_kosong_list %}
+                <option value="{{ kamar.id }}" {% if kamar_unggulan and kamar.id == kamar_unggulan.id %}selected{% endif %}>
+                  Kamar {{ kamar.nomor }} — {{ kamar.harga_bulanan|rupiah }}/bulan
+                </option>
+              {% empty %}
+                <option value="">Saat ini semua kamar terisi</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="lp-field">
+            <label for="lp-wa-date">Rencana survei (opsional)</label>
+            <input id="lp-wa-date" type="date">
+          </div>
+        </div>
+
+        <div class="lp-field">
+          <label for="lp-wa-name">Nama Anda (opsional)</label>
+          <input id="lp-wa-name" type="text" placeholder="Contoh: Andi" autocomplete="name">
+        </div>
+
+        <div class="lp-draft-box">
+          <p class="lp-draft-label">Draf pesan WhatsApp</p>
+          <p id="lp-wa-draft-text" class="lp-draft-text">{{ whatsapp_default_message }}</p>
+        </div>
+
+        {% if not whatsapp_ready %}
+          <div class="lp-config-note" role="note">
+            <i data-lucide="triangle-alert" width="18" height="18" aria-hidden="true"></i>
+            <div>
+              <strong>Nomor WhatsApp belum diatur.</strong>
+              Pemilik dapat menambahkan kunci <code>NOMOR_WHATSAPP</code> di <code>ParameterSistem</code> atau <code>WHATSAPP_NUMBER</code> di <code>.env</code> untuk mengaktifkan tautan langsung <code>wa.me</code>. Sementara itu, salin draf di atas atau ajukan survei langsung lewat sistem.
+            </div>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="action">
+        <div class="lp-visit-actions">
+          {% if whatsapp_ready %}
+            <a id="lp-wa-submit" href="{{ whatsapp_default_url }}" class="ts-button lp-btn-primary" target="_blank" rel="noopener noreferrer">
+              <i data-lucide="message-circle" width="18" height="18" aria-hidden="true"></i>
+              <span>Pesan via WhatsApp</span>
+            </a>
+          {% else %}
+            <button type="button" id="lp-wa-copy" class="ts-button lp-btn-primary">
+              <i data-lucide="message-circle" width="18" height="18" aria-hidden="true"></i>
+              <span>Salin Pesan WhatsApp</span>
+            </button>
+          {% endif %}
+
+          {% if kamar_unggulan %}
+            <a id="lp-inapp-booking" href="{% url 'detail_kamar' kamar_unggulan.id %}" class="lp-text-link">
+              Ajukan survei Kamar {{ kamar_unggulan.nomor }} di sistem
+            </a>
+          {% else %}
+            <a id="lp-inapp-booking" href="{% url 'katalog_alias' %}" class="lp-text-link">
+              Buka katalog kamar
+            </a>
+          {% endif %}
+        </div>
+        <p id="lp-copy-feedback" class="lp-copy-feedback" role="status" aria-live="polite" hidden></p>
+      </div>
+    </section>
+  </div>
+
+  {{ kamar_data|json_script:"lp-kamar-data" }}
+  {{ meta_data|json_script:"lp-meta-data" }}
+{% endblock %}
+
+{% block main_wrapper_close %}
+</main>
+{% endblock %}
+
+{% block site_footer %}
+<footer class="lp-footer">
+  <div class="lp-footer-inner">
+    <div>
+      <p class="lp-footer-brand">Kost Bapak Sugiono</p>
+      <p class="lp-footer-meta">Kota Semarang &middot; {{ total_kamar }} kamar &middot; {{ tarif_bulanan|rupiah }} per bulan</p>
+    </div>
+    <nav class="lp-footer-links" aria-label="Tautan kaki halaman">
+      <a href="#top">Beranda</a>
+      <a href="{% url 'katalog_alias' %}">Katalog</a>
+      <a href="{% url 'booking_page' %}">Booking Survei</a>
+      <a href="{% url 'tagihan_page' %}">Tagihan</a>
+      <a href="{% url 'tiket_page' %}">Tiket Aduan</a>
+      <a href="/api/docs">Dokumentasi API</a>
+      {% if user.is_authenticated %}
+        {% if user.role != 'PENGHUNI' %}
+          <a href="{% url 'dashboard_pemilik' %}">Dashboard</a>
+        {% endif %}
+      {% else %}
+        <a href="{% url 'login' %}">Masuk</a>
+      {% endif %}
+    </nav>
+  </div>
+</footer>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/ts-menu.js' %}" defer></script>
+<script src="{% static 'js/ts-transition.js' %}" defer></script>
+<script src="{% static 'js/landing.js' %}" defer></script>
+{% endblock %}

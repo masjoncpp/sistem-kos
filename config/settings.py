@@ -24,6 +24,10 @@ SIMULATOR_HMAC_SECRET = os.getenv(
     "SIMULATOR_HMAC_SECRET", "dev-only-change-me-simulator-secret"
 )
 
+# Nomor WhatsApp pemilik (opsional). Kosongkan jika belum diisi;
+# dapat juga diatur lewat ParameterSistem kunci NOMOR_WHATSAPP.
+WHATSAPP_NUMBER = os.getenv("WHATSAPP_NUMBER", "").strip()
+
 DEBUG = True
 
 INTERNAL_IPS = ["127.0.0.1"]
