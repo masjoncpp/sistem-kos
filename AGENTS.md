@@ -62,7 +62,7 @@ tailwindcss -i static/css/input.css -o static/css/output.css --minify
 
 - Jangan push langsung ke branch `main`, perubahan lewat Pull Request
 - Jangan memakai kunci asli di mana pun, semua rahasia hanya lewat `.env`
-- Jangan mengubah keputusan terkunci di PRD.md tanpa bertanya dulu, termasuk tanpa Midtrans, tanpa WhatsApp, tema teal dan amber, serta font dan ikon yang sudah dipilih
+- Jangan mengubah keputusan terkunci di PRD.md tanpa bertanya dulu, termasuk tanpa Midtrans, tanpa WhatsApp Business API otomatis (pengecualian yang disetujui hanya tautan pesan `wa.me` di beranda bila nomor dikonfigurasi), tema teal dan amber, serta font dan ikon yang sudah dipilih
 - Jangan mengarang data lapangan, nama, atau angka untuk placeholder
 - Jangan mengubah status Lunas secara manual di kode atau di admin
 - Jangan menghapus log insiden, log hanya boleh ditambah sesuai BR-05
